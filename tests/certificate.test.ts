@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { PDFDocument, PDFName } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { canSubset, createEngineProbe, placeGlyphs, renderCertificates, type Assets } from '../src/certificate';
 import { LOCALES } from '../src/locales';
@@ -58,6 +58,35 @@ describe('renderCertificates', () => {
     const names = ['Ivan Smith', 'Тарас Шевченко', 'José Müller 2'];
     const texts = await pageTexts(await renderCertificates(rtl, names));
     names.forEach((n, i) => expect(texts[i]).toContain(n));
+  });
+});
+
+describe('name colour', () => {
+  // The colour operators of the name: pdf-lib writes the name in its own content stream, the page's last one.
+  async function nameColorOps(name: Assets['name']): Promise<string[]> {
+    const doc = await PDFDocument.load(await renderCertificates({ ...assets, name }, ['Тарас Шевченко']));
+    const streams = doc.getPage(0).node.Contents();
+    const last = streams && 'size' in streams ? streams.lookup(streams.size() - 1) : streams;
+    const text = Buffer.from(decodePDFRawStream(last as PDFRawStream).decode()).toString('latin1');
+    return [...text.matchAll(/((?:[\d.]+ ){3,4})(rg|k|RG|K)\b/g)].map((m) => m[0]);
+  }
+
+  it('is drawn in CMYK (DeviceCMYK, the k operator) when the style is CMYK, as on a print template', async () => {
+    const ops = await nameColorOps({ ...assets.name, color: { space: 'cmyk', value: [0.992, 0.945, 0.406, 0.563] } });
+    expect(ops).toContain('0.992 0.945 0.406 0.563 k');
+    expect(ops.filter((op) => op.endsWith('rg'))).toEqual([]);
+  });
+
+  it('is drawn in RGB (the rg operator) when the style is RGB', async () => {
+    const ops = await nameColorOps(assets.name);
+    expect(ops.length).toBeGreaterThan(0);
+    expect(ops.every((op) => op.endsWith(' rg')), ops.join()).toBe(true);
+  });
+
+  it('strokes the synthetic bold in the same colour space as the fill', async () => {
+    const ops = await nameColorOps({ ...assets.name, emboldening: 0.025, color: { space: 'cmyk', value: [0.1, 0.2, 0.3, 0.4] } });
+    expect(ops).toContain('0.1 0.2 0.3 0.4 K');
+    expect(ops).toContain('0.1 0.2 0.3 0.4 k');
   });
 });
 

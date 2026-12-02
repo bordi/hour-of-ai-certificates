@@ -77,12 +77,17 @@ export interface NamePolicy {
   apostrophes: string;
 }
 
+/**
+ * Colour of the name, in the colour space of the template's own text: sRGB for screen templates, CMYK (DeviceCMYK)
+ * for print templates, so the name prints with the same inks as the rest. Components are 0–1.
+ */
+export type NameColor = { space: 'rgb'; value: [number, number, number] } | { space: 'cmyk'; value: [number, number, number, number] };
+
 /** How the name is printed on this locale's template. */
 export interface NameStyle {
   /** Position and size range, in PDF points of the template. */
   box: NameBox;
-  /** sRGB components, 0–1. */
-  color: [number, number, number];
+  color: NameColor;
   /** Synthetic bold for fonts without a bold weight: outline stroke as a fraction of the font size (0 = as is). */
   emboldening: number;
 }

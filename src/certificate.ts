@@ -2,6 +2,7 @@ import {
   LineJoinStyle,
   PDFDocument,
   TextRenderingMode,
+  cmyk,
   popGraphicsState,
   pushGraphicsState,
   rgb,
@@ -9,13 +10,14 @@ import {
   setLineWidth,
   setStrokingColor,
   setTextRenderingMode,
+  type Color,
   type PDFFont,
   type PDFPage,
 } from 'pdf-lib';
 import fontkit, { type Font } from '@pdf-lib/fontkit';
 import { glyphOrderInput, visualRuns } from './bidi';
 import { layoutName } from './layout';
-import type { Direction, NameStyle } from './locales';
+import type { Direction, NameColor, NameStyle } from './locales';
 
 export interface Assets {
   template: Uint8Array;
@@ -93,9 +95,14 @@ function probeFor(fontBytes: Uint8Array): (text: string) => boolean {
   return probe;
 }
 
+/** The name colour as pdf-lib draws it: `rg` for sRGB, `k` (DeviceCMYK) for CMYK, as in the template. */
+export function pdfColor(color: NameColor): Color {
+  return color.space === 'cmyk' ? cmyk(...color.value) : rgb(...color.value);
+}
+
 function drawName(page: PDFPage, font: PDFFont, name: string, assets: Assets): void {
   const { box, emboldening } = assets.name;
-  const color = rgb(...assets.name.color);
+  const color = pdfColor(assets.name.color);
   // Wrapping and sizing work on the logical text (widths do not depend on order); drawing goes run by run.
   const layout = layoutName(name, (t, s) => font.widthOfTextAtSize(t, s), box);
   const engineReverses = probeFor(assets.font);

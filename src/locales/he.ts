@@ -31,7 +31,7 @@ export const he: Locale = {
       twoLineBottomY: 447,
       lineHeight: 1.15,
     },
-    color: [17 / 255, 109 / 255, 1], // #116DFF, the template's blue
+    color: { space: 'rgb', value: [17 / 255, 109 / 255, 1] }, // #116DFF, the template's blue
     emboldening: 0,
   },
   messages: {

@@ -70,7 +70,8 @@ describe.each(Object.entries(LOCALES))('locale %s', (key, locale) => {
 
   it('has a valid name colour and emboldening', () => {
     const { color, emboldening } = locale.nameStyle;
-    for (const c of color) expect(c >= 0 && c <= 1, String(c)).toBe(true);
+    expect(color.value).toHaveLength(color.space === 'cmyk' ? 4 : 3);
+    for (const c of color.value) expect(c >= 0 && c <= 1, String(c)).toBe(true);
     expect(emboldening).toBeGreaterThanOrEqual(0);
     expect(emboldening).toBeLessThan(0.1);
   });
