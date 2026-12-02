@@ -27,10 +27,11 @@ replaced, so logic must not depend on markup beyond element ids.
 | Language detection | See below. Applies only when the URL has no supported language code. |
 | Language selection UI | None. No dropdown or switcher; the language is chosen only by the code in the URL. |
 | Draft languages | `en`, `he`, `lt` are reachable in dev and on Netlify deploy previews, not in production (see "Draft languages"). Netlify deploys `main` to the live site. |
-| Templates | One PDF per language, any size with A4-landscape proportions (the preview frame is 842:595). **`he` has its final template** (2026-10-21, 1212.48 × 856.8 pt). `uk` (redesign), `en` and `lt` still use a copy of the 2025 Ukrainian template. See "Template calibration". |
+| Templates | One PDF per language, any size with A4-landscape proportions, measured by its TrimBox (a print file with bleed is larger; the preview shows each page in its own proportions, bleed included). **`he` has its final template** (2026-10-21, 1212.48 × 856.8 pt). `uk` (redesign), `en` and `lt` still use a copy of the 2025 Ukrainian template. See "Template calibration". |
 | Fonts | `uk`, `en`, `lt`: Wix Madefor Display Bold (it has every Lithuanian letter). `he`: Wix Madefor Hebrew SemiBold (`WMHTV8-SemiBold.ttf`, TrueType, SIL OFL, Hebrew + Latin + Cyrillic), no synthetic bold. Web UI: Wix Madefor Text (Google Fonts); Hebrew characters come from Wix Madefor Hebrew Regular and SemiBold (`WMHTV8-*.ttf`, `@font-face` limited to Hebrew by `unicode-range`, so other pages never load them; 700 falls back to 600). |
 | Hebrew names on `uk`/`en`/`lt` | Not printed, by decision (2026-10-21): their font has no Hebrew, and Israel has its own initiative and page (`/he/`). The skip dialog names them; no fallback font. |
-| Name style | Per locale: position and size range (`box`), colour (the template's own blue) and synthetic-bold strength, all in the template's own points. |
+| Name style | Per locale: position and size range (`box`), colour (the template's own text colour, in its colour space: sRGB, or CMYK on a CMYK print file) and synthetic-bold strength, all in the template's own points. |
+| Print test of the 2026 `uk` templates | Decided 2026-12-02. A selector "Шаблон (тест друку)" on `/uk/` in draft-enabled builds only (see "Print test of templates"). The user chooses between RGB and CMYK after printing. |
 | Name on certificate | Printed exactly as entered (no reordering, no case changes). Locale-specific normalisation only where the font cannot render the character. Letters with diacritics (`é`, `ñ`, `ü`, `ø`, `ł`, …) are never stripped or replaced. |
 | Zip entry names | Option B: keep the student's name with its original letters (including diacritics and Hebrew), with a leading number. Correct names matter more than ASCII-only. Must be verified on Windows and macOS. The archive itself is named in the page's language (`messages.archiveFileName`). |
 | PDF title | Per language, the same for every file and never a student's name (decided 2026-11-11): `Сертифікати — Година ШІ`, `Certificates — Hour of AI`, `תעודות — שעת הוויב קוד`, `Sertifikatai — DI valanda` (`messages.pdfTitle`). Before, every language had the Ukrainian title, and a single certificate was titled with the name. |
@@ -72,6 +73,27 @@ sets the locale's `nameStyle`, and flips a locale to `ready`. Deploy Previews ar
 
 **There is no language switcher.** The language is changed only by editing the code in the URL (`/uk/` → `/en/`). Reviewers get
 a deploy-preview link and change the code themselves.
+
+## Print test of templates
+
+The 2026 Ukrainian design came as two files: `template-2026-rgb.pdf` (from Figma: sRGB, 842 × 595, text in outlines, 63 KB) and
+`template-2026-cmyk.pdf` (from Illustrator: DeviceCMYK without an output profile, not PDF/X; A4 + 3 mm bleed, MediaBox
+858.898 × 612.283, TrimBox 8.504–850.394 × 8.504–603.78; 943 KB). Which one replaces the 2025 template is decided after a print test.
+
+- **Where.** A selector above the generate button, only on `/uk/` and only where draft locales are (`VITE_ENABLE_DRAFT_LOCALES`:
+  dev and deploy previews). Production has no selector and prints the 2025 template, as before.
+- **Variants** (`printTest` in `src/locales/uk.ts`, its texts in Ukrainian only, not in `Messages`: it is a temporary tool):
+  "Поточний (2025)" (default, equal to the locale's own template and style), "Новий, RGB (A4)", "Новий, CMYK (A4 + 3 мм на обріз)".
+- **Changing the variant** drops created certificates (as a list edit does), loads that template and its name style.
+- **Colour.** The name takes the template's own navy: `#06063A` in RGB on the RGB file, `0.992 0.945 0.406 0.563` in DeviceCMYK on the
+  CMYK file (`nameStyle.color.space`), so it prints with the same inks as the rest of the certificate.
+- **File names.** The archive is `sertyfikaty-rgb-2026.zip` / `sertyfikaty-cmyk-2026.zip` (the 2025 one stays `sertyfikaty.zip`); the
+  PDF title is `Сертифікати — Година ШІ (RGB 2026)` / `(CMYK 2026)`.
+- **Several content streams.** The Illustrator file keeps its page contents as a direct array of streams. pdf-lib copies an object shared
+  by the copied pages only once, so every page got the same list and every name landed on every page (found in the preview,
+  2026-12-02). Each copied page now gets its own copy of the array.
+- The CMYK file is public for now (it is in `public/`, so production serves it as a file, unused). After the test the unused files are
+  removed and the chosen one becomes `public/locales/uk/template.pdf`.
 
 ## Locale registry
 
@@ -206,8 +228,17 @@ Each template has its own `nameStyle.box` (centre, max width, baselines, size ra
 |---|---|---|---|
 | `uk`, `en`, `lt` | 2025 Ukrainian, 842 × 595 | y 337, x 151–691 | centre 421, width 520, baseline 350, 36–20 pt, two lines 26 pt from 346 |
 | `he` | 2026 Hebrew, 1212.48 × 856.8 | y 437, x 394.5–818; label from y 495 | centre 606.25, width 408, baseline 450, 36–20 pt, two lines 22 pt from 447; colour `#116DFF`; SemiBold, no synthetic bold |
+| `uk` print test | 2026 RGB, 842 × 595 | x 167.0–674.9; top 159.0 (left) to 157.9 (right): it slopes by 1 pt; label down to y 217.2; green dot x 652–680, y 200–228 | centre 421, width 460, baseline 171, 36–20 pt, two lines 22 pt from 168; colour `#06063A` |
+| `uk` print test | 2026 CMYK, 858.898 × 612.283 (trim from 8.504) | x 174.7–683.2; top 166.8 to 165.7; label down to 225.2; dot x 660–688, y 208–236 | centre 429, width 460, baseline 179, 36–20 pt, two lines 22 pt from 176; CMYK 0.992 0.945 0.406 0.563 |
 
-A test checks that every box lies inside its template and that every template has A4-landscape proportions. Still to do (plan,
+The 2026 Ukrainian boxes (measured 2026-12-02 on macOS renders): Wix Madefor Display Bold reaches 0.21 em below the baseline (g, у, р)
+and 0.988 em above it (Å). One line at 36 pt and two at 22 pt keep descenders 4.4 pt above the line and accents at least 2 pt below
+the label; two lines at 26 pt (as on the 2025 template) would reach the label. The width is 460 pt, not 96 % of the line, so a wide
+name with a tall last letter stays clear of the green dot. The CMYK artwork sits about 7.9 pt up and right of the RGB one (not exactly
+the 8.504 pt bleed), so each file is measured on its own. The line's slope is to be checked and, if needed, fixed in the PDF later (user).
+
+A test checks that every box (and every print-test variant's box) lies inside its template's trim box and that every template is
+A4 landscape by its trim box. Still to do (plan,
 Task 13): the final `uk` (redesign), `en` and `lt` templates, their boxes, and moving the 2025 template to `assets/` when it is replaced.
 
 ## Out of scope
@@ -217,6 +248,6 @@ design, any server-side processing.
 
 ## Open items
 
-- Final templates for `uk` (redesign), `en` and `lt`, and their calibration; their fonts (Hebrew is settled).
+- Final templates for `uk` (redesign: RGB or CMYK, chosen after the print test), `en` and `lt`, and their calibration; their fonts (Hebrew is settled).
 - The Lithuanian name of the initiative, „DI valanda“, is a draft; the Lithuanian representative confirms it with the texts.
 - UI design (will replace markup and CSS only).

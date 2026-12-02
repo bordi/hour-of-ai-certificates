@@ -71,13 +71,31 @@ On the **production** site (after a merge to `main`) the draft languages must no
 
 Opens, creates certificates (`certificates.zip`), and `uk-with-hebrew.txt` gives the skip dialog.
 
-## 6. Netlify only (DevTools → Network, filter Font)
+## 6. `/uk/` print test of the templates
+
+On the deploy preview (not on production: there the selector must not exist).
+
+1. `/uk/` shows "Шаблон (тест друку)" above the buttons with "Поточний (2025)" chosen; `/he/`, `/en/`, `/lt/` have no selector.
+2. Create certificates, then choose another template: the certificates are dropped (download and print off), the preview shows the
+   new template, the status says "Шаблон змінено — сформуйте сертифікати ще раз."
+3. "Новий, CMYK": the preview shows the whole page with its 3 mm bleed (slightly taller than A4), not stretched.
+4. On each variant: `Іван Бойко`, `Олександра-Анастасія Костянтинопольська-Вишневецька Святославівна` (two lines),
+   `José Núñez`, `Мар’яна Ґудзь`. The name sits on the line, under "Сертифікат отримує", in the navy of the template text; with
+   two names, each page has only its own name (preview and the print PDF).
+5. Zip: `sertyfikaty-rgb-2026.zip`, `sertyfikaty-cmyk-2026.zip` (the 2025 one `sertyfikaty.zip`); the PDF's title (Preview → Tools →
+   Show Inspector) ends in `(RGB 2026)` / `(CMYK 2026)`.
+6. **Print** one certificate of each variant on the printer that will be used: the colours of the dots and the navy, the name's colour
+   against the template text, sharpness. For the CMYK file at a print shop: it is A4 + 3 mm bleed (trim box set), DeviceCMYK without
+   an output profile. Then decide RGB or CMYK (plan, Task 15).
+7. On production after a merge: `/uk/` has no selector and prints the 2025 template.
+
+## 7. Netlify only (DevTools → Network, filter Font)
 
 - `/he/` loads `WMHTV8-Regular.ttf` and `WMHTV8-SemiBold.ttf`; `/uk/` and `/lt/` load neither.
 - `WMHTV8-SemiBold.ttf` is requested twice on `/he/` (by the CSS and by the certificate generator); the second request should be
   answered from cache or with `304`, not downloaded again.
 
-## 7. Outside the browser
+## 8. Outside the browser
 
 - **Windows**: unpack a zip with Hebrew, Lithuanian, accented and Ukrainian names in Explorer; file and archive names are right.
 - **Acrobat Reader and a printer**: open and print one certificate of each template.

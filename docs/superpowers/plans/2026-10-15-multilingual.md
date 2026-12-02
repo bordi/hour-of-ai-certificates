@@ -25,7 +25,7 @@ Branch: `feat/i18n`. Tasks 2–8 must leave `/uk/` fully working with green test
 | `src/filenames.ts` | Strategies per locale (Task 7) |
 | `src/csv.ts`, `src/names.ts` | Take header words, fallback encoding, normalisation policy from the locale |
 | `src/layout.ts`, `src/certificate.ts` | Take the locale's name style (box, colour, synthetic bold) and font |
-| `public/locales/<lang>/` | `template.pdf`, `example.csv` |
+| `public/locales/<lang>/` | `template.pdf`, `example.csv`; `uk` also `template-2026-rgb.pdf`, `template-2026-cmyk.pdf` (print test, Task 15) |
 | `netlify.toml` | Catch-all rewrite `/*` → `/index.html` (200) |
 | `README.md` | Project overview, how to add a language |
 
@@ -187,7 +187,7 @@ Nothing blocks the merge any more: the functionality is verified on the deploy p
 - [x] Niqqud positioned (2026-11-11): runs with combining marks are drawn glyph by glyph at fontkit's GPOS positions, runs without marks exactly as before. Checked in the macOS renderer (`שָׁלוֹם כֹּהֵן`, `דָּנִיֵּאל לֵוִי`, mixed `יוֹסֵף Cohen 2`); tests check that vowel points and dagesh are centred on their letter and the shin dot is on the right, and fail without the offsets. Commit: `feat: position niqqud and other combining marks in the pdf`
 - [x] Ask for a TrueType (.ttf) build of Wix Madefor Hebrew (and Bold): received Regular and SemiBold (see above).
 - [ ] Check a Hebrew PDF in Acrobat and on a printer.
-- [ ] On the deploy preview: the second request for `WMHTV8-SemiBold.ttf` on `/he/` (CSS and generator both fetch it) is served from cache or `304` (`docs/manual-testing.md`, section 6).
+- [ ] On the deploy preview: the second request for `WMHTV8-SemiBold.ttf` on `/he/` (CSS and generator both fetch it) is served from cache or `304` (`docs/manual-testing.md`, section 7).
 - [x] What the English page is for (2026-11-11): a reference for colleagues, to check the translation and how the site works. It stays a draft. Its own template stays planned: the Ukrainian design will be translated into English for anyone who needs an English certificate.
 - [ ] **Zip check on Windows and macOS** (Hebrew, accented, Lithuanian and Ukrainian names; the archive names too): names correct in Explorer/Finder/Archive Utility.
 - [ ] Native-speaker review of the Hebrew, English and Lithuanian UI strings (Lithuanian: the Lithuanian representative, including the name „DI valanda“).
@@ -217,6 +217,23 @@ Requested 2026-11-11: Hour of AI in Lithuania, adapted from the Ukrainian page; 
 - [x] PDF title per language (`messages.pdfTitle`), the same for one certificate and for many, never a student's name: `Сертифікати — Година ШІ`, `Certificates — Hour of AI`, `תעודות — שעת הוויב קוד`, `Sertifikatai — DI valanda`. Read back with pdf.js for every locale. Commit: `feat: title the pdf in the language of the page`
 - [ ] Review of the texts by the Lithuanian representative; final template and calibration; zip check on Windows; then `ready` (Task 13).
 - [x] Commits: `test: add class lists for checking the site by hand`, `feat: add lithuanian locale (draft)`, `feat: name the zip archive in the language of the page`
+
+### Task 15: Print test of the 2026 Ukrainian templates
+
+Requested 2026-12-02: the new `uk` design came as an RGB file (Figma) and a CMYK file with bleed (Illustrator). Both are printed and
+compared before one of them replaces the 2025 template. Spec: "Print test of templates", "Template calibration".
+
+- [x] Files renamed to `public/locales/uk/template-2026-rgb.pdf` and `template-2026-cmyk.pdf` (the CMYK file is public for now).
+- [x] `nameStyle.color` is sRGB or CMYK; on a CMYK template the name is drawn in DeviceCMYK (`k`). Commit: `feat: draw the name in cmyk on cmyk templates`
+- [x] A4 is checked by the TrimBox; the preview takes each page's own proportions (the bleed is shown). Commit: `feat: check a4 by the trim box and keep the page's proportions in the preview`
+- [x] Both templates calibrated (values in the spec): centre 421 / 429, width 460, baseline 171 / 179, 36–20 pt, two lines 22 pt from 168 / 176; navy `#06063A` / CMYK 0.992 0.945 0.406 0.563. Commit: `feat: add the 2026 ukrainian templates with calibrated name styles`
+- [x] Found in the preview: on the CMYK file every name landed on every page (a direct `/Contents` array shared by the copied pages). Commit: `fix: keep each name on its own page when the template has several content streams`
+- [x] Selector "Шаблон (тест друку)" on `/uk/` where drafts are: "Поточний (2025)" (default), "Новий, RGB (A4)", "Новий, CMYK (A4 + 3 мм на обріз)"; changing it drops created certificates and loads the template; `sertyfikaty-rgb-2026.zip` / `sertyfikaty-cmyk-2026.zip` and the PDF title marked with the variant. Commit: `feat: choose the certificate template for a print test on uk previews`
+- [x] Checked in the macOS renderer on every variant: a short name, a very long one (two lines), `José Núñez`, `Мар’яна Ґудзь`, a wide capitalised name ending in `Å` (clear of the green dot). Checked in Chrome: the selector on `/uk/` in dev, none on `/he/`, `/en/`, `/lt/`, none in a production build (`/he/` ends on `/uk/` there); downloads carry the variant's archive name, title and colour operator.
+- [ ] **Print test (user):** print certificates of each variant (`docs/manual-testing.md`, section 6), on the printer that will be used.
+- [ ] **Decision (user, after the print test): RGB or CMYK.** Then the chosen file becomes `public/locales/uk/template.pdf` with its `nameStyle` as the locale's, the 2025 template moves to `assets/`, the other 2026 file is removed, and the selector with `printTest` goes away (or stays for the next design).
+- [ ] The name line slopes by about 1 pt over its length in both files; the user checks it and fixes it in the PDF if needed (the calibration takes the highest end, so it holds).
+- [ ] After that: the website design from Figma (separate task; analysis first).
 
 ### Notes
 

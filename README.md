@@ -91,7 +91,7 @@ Details and the reasons behind decisions are in
    policy, the zip file-name strategy, and **every message**. Messages that depend on a number need all the plural forms of the
    language (a test checks this against `Intl.PluralRules`). Start with `status: 'draft'`.
 2. **Register it** in `src/locales/index.ts`.
-3. **Assets** in `public/locales/<code>/`: `template.pdf` (A4-landscape proportions, any size; the name area left empty) and
+3. **Assets** in `public/locales/<code>/`: `template.pdf` (A4 landscape by its TrimBox, any size, bleed allowed; the name area left empty) and
    `example.csv` (UTF-8 with BOM, a header row, names the font can draw).
 4. **Font.** The certificate font must contain every letter of the language **and** Latin letters (foreign names), plus the
    apostrophe `’`. Check with `splitByCoverage` (`src/glyphs.ts`) or just try the example. Use a TrueType (`.ttf`) font under
@@ -109,8 +109,9 @@ Details and the reasons behind decisions are in
 
 ## Where the name goes on the certificate
 
-Each locale has a `nameStyle`: `box` (PDF points of that template, origin bottom-left), `color` (sRGB 0–1, take it from the
-template) and `emboldening` (synthetic bold as a fraction of the font size; 0 for a bold font).
+Each locale has a `nameStyle`: `box` (PDF points of that template, origin bottom-left), `color` (the template's text colour,
+`{ space: 'rgb', value: [r, g, b] }` or, for a CMYK print file, `{ space: 'cmyk', value: [c, m, y, k] }`, components 0–1) and
+`emboldening` (synthetic bold as a fraction of the font size; 0 for a bold font).
 
 | `box` field | Meaning |
 |---|---|
@@ -124,7 +125,14 @@ template) and `emboldening` (synthetic bold as a fraction of the font size; 0 fo
 To calibrate a new template: find the name line and the label above it, place the baseline so descenders clear the line and the
 tallest letters stay under the label (the font's metrics tell you how far they reach), then create certificates for a short name, a
 very long one (two lines), a mixed one and one with accents, and look at the PDF. The spec's "Template calibration" has the
-measurements of each template. A test checks that each box lies inside its template.
+measurements of each template. A test checks that each box lies inside its template's trim box.
+
+### Print test of templates
+
+Where drafts are shown (`npm run dev`, deploy previews), `/uk/` has a selector "Шаблон (тест друку)" above the buttons: the current
+2025 template (default), the new RGB one and the new CMYK one with bleed (`printTest` in `src/locales/uk.ts`). Each has its own name
+style, archive name (`sertyfikaty-rgb-2026.zip`, `sertyfikaty-cmyk-2026.zip`) and PDF title. Production has no selector. It is
+temporary: after the print test one template stays (plan, Task 15).
 
 ## Deployment
 
@@ -145,5 +153,5 @@ languages only on previews. Production never shows them.
   has a number (`Прізвище;Ім’я`, `Vardas;Pavardė`, `שם פרטי;שם משפחה`). A one-column list whose first name contains a header word
   and no number (`Клас Іван`, `Student Anna`) is still taken for a header; the page asks to check the list after importing.
 - The English, Hebrew and Lithuanian texts are a first draft and need a native speaker's review.
-- Final templates for `uk` (redesign), `en` and `lt` are still to come (plan, task 13); `he` has its final template. The UI is not final either; texts live in the locale
+- Final templates for `uk` (redesign, now in a print test: plan, task 15), `en` and `lt` are still to come (plan, task 13); `he` has its final template. The UI is not final either; texts live in the locale
   files, so a new design only replaces `index.html` and `src/styles.css`.
