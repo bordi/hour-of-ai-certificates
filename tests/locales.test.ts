@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, it, expect } from 'vitest';
 import { LOCALES, filterLocales, getLocale, type Plural } from '../src/locales';
 import { decodeText, parseCsvNames } from '../src/csv';
@@ -8,6 +8,27 @@ import { createFontCoverage, splitByCoverage } from '../src/glyphs';
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 const forms = (value: string | Plural): string[] =>
   typeof value === 'string' ? [value] : (Object.values(value) as string[]);
+
+/**
+ * The finished size of a page: its TrimBox, which a print file with bleed sets inside a larger MediaBox
+ * (A4 + 3 mm on every side). pdf-lib falls back to the CropBox, then the MediaBox, when there is none.
+ */
+function trimSize(page: PDFPage): { width: number; height: number } {
+  const { width, height } = page.getTrimBox();
+  return { width, height };
+}
+
+describe('trimSize', () => {
+  it('is the trim box of a print file with bleed, and the page itself without one', async () => {
+    const doc = await PDFDocument.create();
+    const bleed = doc.addPage([858.898, 612.283]);
+    bleed.setTrimBox(8.504, 8.504, 841.89, 595.276);
+    const plain = doc.addPage([842, 595]);
+    expect(trimSize(bleed).width / trimSize(bleed).height).toBeCloseTo(842 / 595, 2);
+    expect(bleed.getWidth() / bleed.getHeight()).not.toBeCloseTo(842 / 595, 2);
+    expect(trimSize(plain)).toEqual({ width: 842, height: 595 });
+  });
+});
 
 describe('filterLocales', () => {
   const ready = LOCALES.uk;
@@ -49,9 +70,9 @@ describe.each(Object.entries(LOCALES))('locale %s', (key, locale) => {
     }
   });
 
-  it('puts the name inside its own template, which has the proportions of the preview frame (A4 landscape)', async () => {
+  it('puts the name inside its own template, which is A4 landscape (by its trim box)', async () => {
     const page = (await PDFDocument.load(readFileSync(`public${locale.templateUrl}`))).getPage(0);
-    const { width, height } = page.getSize();
+    const { width, height } = trimSize(page);
     expect(width / height).toBeCloseTo(842 / 595, 2);
     const { box } = locale.nameStyle;
     expect(box.centerX - box.maxWidth / 2).toBeGreaterThan(0);

@@ -50,6 +50,8 @@ export class Preview {
     const viewport = page.getViewport({ scale });
     this.canvas.width = Math.round(viewport.width);
     this.canvas.height = Math.round(viewport.height);
+    // The frame takes the page's own proportions: a print file with bleed is not A4 (the CSS ratio is only a placeholder).
+    this.canvas.style.aspectRatio = `${viewport.width} / ${viewport.height}`;
     this.task = page.render({ canvas: this.canvas, canvasContext: this.canvas.getContext('2d')!, viewport });
     try {
       await this.task.promise;
