@@ -45,6 +45,11 @@
     </main>
 
     <footer class="actions">
+      <!-- Print test of the templates: only where drafts are (dev, deploy previews); its texts come from the locale's printTest. -->
+      <div class="print-test" id="print-test" hidden>
+        <label for="template-variant" id="template-variant-label"></label>
+        <select id="template-variant"></select>
+      </div>
       <button type="button" id="generate" class="primary" data-i18n="generate"></button>
       <button type="button" id="download" data-i18n="download" disabled></button>
       <button type="button" id="print" data-i18n="print" disabled></button>

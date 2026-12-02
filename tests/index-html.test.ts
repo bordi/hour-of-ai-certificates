@@ -31,4 +31,12 @@ describe('index.html', () => {
     expect([...form.matchAll(/<button type="submit" value="(\w+)"/g)].map((m) => m[1])).toEqual(['back', 'continue']);
     for (const id of ['skip-intro', 'skip-list', 'skip-rest']) expect(form).toContain(`id="${id}"`);
   });
+
+  it('has a hidden template selector for print tests above the generate button, without texts of its own', () => {
+    const footer = html.match(/<footer class="actions">[\s\S]*?<\/footer>/)?.[0] ?? '';
+    const row = footer.match(/<div class="print-test" id="print-test" hidden>[\s\S]*?<\/div>/)?.[0] ?? '';
+    expect(row).toMatch(/<label for="template-variant" id="template-variant-label"><\/label>/);
+    expect(row).toMatch(/<select id="template-variant"><\/select>/);
+    expect(footer.indexOf('id="print-test"')).toBeLessThan(footer.indexOf('id="generate"'));
+  });
 });
