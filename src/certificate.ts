@@ -1,6 +1,8 @@
 import {
   LineJoinStyle,
+  PDFArray,
   PDFDocument,
+  PDFName,
   TextRenderingMode,
   cmyk,
   popGraphicsState,
@@ -144,6 +146,10 @@ export async function renderCertificates(assets: Assets, names: string[]): Promi
   const font = await doc.embedFont(assets.font, { subset });
   const pages = await doc.copyPages(template, names.map(() => 0));
   pages.forEach((page, i) => {
+    // pdf-lib copies what the copied pages share only once: a template whose /Contents is a direct array (Illustrator
+    // writes one per layer) would give every page the same list, and every name would land on every page.
+    const contents = page.node.get(PDFName.of('Contents'));
+    if (contents instanceof PDFArray) page.node.set(PDFName.of('Contents'), contents.clone(doc.context));
     doc.addPage(page);
     drawName(page, font, names[i], assets);
   });

@@ -41,6 +41,22 @@ describe('renderCertificates', () => {
     names.forEach((n, i) => expect(texts[i]).toContain(n));
   });
 
+  it('puts each name on its own page only, also when the template lists several content streams (an Illustrator print file)', async () => {
+    // pdf-lib copies an object shared by the copied pages once; a direct /Contents array was then one list for every page,
+    // and each name was added to all of them.
+    const source = await PDFDocument.create();
+    const page = source.addPage([842, 595]);
+    const streams = [source.context.register(source.context.flateStream('q Q')), source.context.register(source.context.flateStream('q Q'))];
+    page.node.set(PDFName.of('Contents'), source.context.obj(streams));
+    for (const template of [await source.save(), new Uint8Array(readFileSync('public/locales/uk/template-2026-cmyk.pdf'))]) {
+      const texts = await pageTexts(await renderCertificates({ ...assets, template }, ['Леся Українка', 'Іван Франко']));
+      expect(texts[0]).toContain('Леся');
+      expect(texts[0]).not.toContain('Франко');
+      expect(texts[1]).toContain('Франко');
+      expect(texts[1]).not.toContain('Леся');
+    }
+  });
+
   it('combined PDF stays small (template resources shared)', async () => {
     const one = await renderCertificates(assets, ['Тарас']);
     const thirty = await renderCertificates(assets, Array.from({ length: 30 }, (_, i) => `Учень ${i}`));
