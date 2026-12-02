@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, it, expect } from 'vitest';
-import { LOCALES, filterLocales, getLocale, type Plural } from '../src/locales';
+import { LOCALES, filterLocales, getLocale, templateVariants, type NameStyle, type Plural } from '../src/locales';
 import { decodeText, parseCsvNames } from '../src/csv';
 import { createFontCoverage, splitByCoverage } from '../src/glyphs';
 
@@ -16,6 +16,21 @@ const forms = (value: string | Plural): string[] =>
 function trimSize(page: PDFPage): { width: number; height: number } {
   const { width, height } = page.getTrimBox();
   return { width, height };
+}
+
+/** The name's box lies within the finished page (the trim box, so never in the bleed), and the page is A4 landscape. */
+async function expectNameInsideTemplate(templateUrl: string, style: NameStyle): Promise<void> {
+  const page = (await PDFDocument.load(readFileSync(`public${templateUrl}`))).getPage(0);
+  const trim = page.getTrimBox();
+  expect(trim.width / trim.height, templateUrl).toBeCloseTo(842 / 595, 2);
+  const { box } = style;
+  expect(box.centerX - box.maxWidth / 2).toBeGreaterThan(trim.x);
+  expect(box.centerX + box.maxWidth / 2).toBeLessThan(trim.x + trim.width);
+  expect(Math.min(box.baselineY, box.twoLineBottomY) - box.maxSize * 0.3).toBeGreaterThan(trim.y);
+  expect(box.baselineY + box.maxSize).toBeLessThan(trim.y + trim.height);
+  expect(box.twoLineBottomY + box.twoLineMaxSize * box.lineHeight + box.twoLineMaxSize).toBeLessThan(trim.y + trim.height);
+  expect(box.minSize).toBeLessThanOrEqual(box.maxSize);
+  expect(box.twoLineMaxSize).toBeLessThanOrEqual(box.maxSize);
 }
 
 describe('trimSize', () => {
@@ -71,16 +86,7 @@ describe.each(Object.entries(LOCALES))('locale %s', (key, locale) => {
   });
 
   it('puts the name inside its own template, which is A4 landscape (by its trim box)', async () => {
-    const page = (await PDFDocument.load(readFileSync(`public${locale.templateUrl}`))).getPage(0);
-    const { width, height } = trimSize(page);
-    expect(width / height).toBeCloseTo(842 / 595, 2);
-    const { box } = locale.nameStyle;
-    expect(box.centerX - box.maxWidth / 2).toBeGreaterThan(0);
-    expect(box.centerX + box.maxWidth / 2).toBeLessThan(width);
-    expect(box.baselineY).toBeGreaterThan(0);
-    expect(box.twoLineBottomY + box.twoLineMaxSize * box.lineHeight + box.twoLineMaxSize).toBeLessThan(height);
-    expect(box.minSize).toBeLessThanOrEqual(box.maxSize);
-    expect(box.twoLineMaxSize).toBeLessThanOrEqual(box.maxSize);
+    await expectNameInsideTemplate(locale.templateUrl, locale.nameStyle);
   });
 
   it('its font can draw every name of its example list', () => {
@@ -141,5 +147,52 @@ describe('registered locales', () => {
   it('only uk is ready; en, he and lt are drafts until they are reviewed and have their final templates', () => {
     expect(filterLocales(Object.values(LOCALES), false).map((l) => l.code)).toEqual(['uk']);
     expect(filterLocales(Object.values(LOCALES), true).map((l) => l.code)).toEqual(['uk', 'en', 'he', 'lt']);
+  });
+});
+
+describe('print-test templates', () => {
+  it('are offered only where drafts are (dev, deploy previews), and only on /uk/', () => {
+    expect(templateVariants(LOCALES.uk, true).map((v) => v.id)).toEqual(['2025', 'rgb-2026', 'cmyk-2026']);
+    expect(templateVariants(LOCALES.uk, false)).toEqual([]);
+    for (const locale of [LOCALES.en, LOCALES.he, LOCALES.lt]) expect(templateVariants(locale, true)).toEqual([]);
+  });
+
+  const variants = LOCALES.uk.printTest!.variants;
+
+  it('start with what /uk/ prints without them, so production is unchanged', () => {
+    const [first] = variants;
+    const { uk } = LOCALES;
+    expect(first).toMatchObject({
+      templateUrl: uk.templateUrl,
+      nameStyle: uk.nameStyle,
+      archiveFileName: uk.messages.archiveFileName,
+      pdfTitle: uk.messages.pdfTitle,
+    });
+  });
+
+  it.each(variants)('$id: puts the name inside its own template, A4 landscape by its trim box', async (variant) => {
+    expect(existsSync(`public${variant.templateUrl}`), variant.templateUrl).toBe(true);
+    await expectNameInsideTemplate(variant.templateUrl, variant.nameStyle);
+  });
+
+  it('draw the name in the colour space of the template: CMYK on the print file, RGB on the others', () => {
+    expect(variants.map((v) => [v.id, v.nameStyle.color.space])).toEqual([
+      ['2025', 'rgb'],
+      ['rgb-2026', 'rgb'],
+      ['cmyk-2026', 'cmyk'],
+    ]);
+    expect(variants[1].nameStyle.color.value).toEqual([0.023529, 0.023529, 0.227451]); // #06063A, the template's navy
+    expect(variants[2].nameStyle.color.value).toEqual([0.992, 0.945, 0.406, 0.563]); // its navy inks
+  });
+
+  it('mark the archive and the PDF title with the variant', () => {
+    expect(variants.map((v) => v.archiveFileName)).toEqual(['sertyfikaty.zip', 'sertyfikaty-rgb-2026.zip', 'sertyfikaty-cmyk-2026.zip']);
+    expect(variants.map((v) => v.pdfTitle)).toEqual([
+      'Сертифікати — Година ШІ',
+      'Сертифікати — Година ШІ (RGB 2026)',
+      'Сертифікати — Година ШІ (CMYK 2026)',
+    ]);
+    for (const { archiveFileName } of variants) expect(archiveFileName).toMatch(/^[\x21-\x7e]+\.zip$/);
+    expect(new Set(variants.map((v) => v.id)).size).toBe(variants.length);
   });
 });

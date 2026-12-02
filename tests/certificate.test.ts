@@ -90,6 +90,21 @@ describe('name colour', () => {
   });
 });
 
+describe.each(LOCALES.uk.printTest!.variants)('print-test template $id', (variant) => {
+  it('takes the names, keeps the size of its template and carries its own title', async () => {
+    const template = new Uint8Array(readFileSync(`public${variant.templateUrl}`));
+    const own: Assets = { ...assets, template, name: variant.nameStyle, title: variant.pdfTitle };
+    const names = ['Іван Бойко', 'Олександра-Анастасія Костянтинопольська-Вишневецька Святославівна', 'José Núñez', 'Мар’яна Ґудзь'];
+    const bytes = await renderCertificates(own, names);
+    const doc = await PDFDocument.load(bytes);
+    const expected = (await PDFDocument.load(template)).getPage(0).getSize();
+    expect(doc.getPage(0).getSize()).toEqual(expected);
+    expect(doc.getTitle()).toBe(variant.pdfTitle);
+    const texts = await pageTexts(bytes);
+    names.forEach((n, i) => n.split(' ').forEach((part) => expect(texts[i]).toContain(part)));
+  });
+});
+
 describe('PDF title', () => {
   it.each(Object.values(LOCALES))("is the $code locale's title, for one name and for many, never a student's name", async (locale) => {
     const titled: Assets = { ...assets, title: locale.messages.pdfTitle };
