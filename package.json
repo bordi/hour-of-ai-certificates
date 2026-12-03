@@ -9,7 +9,8 @@
     "test": "vitest run",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "flatten-template": "node scripts/flatten-template.ts"
   },
   "repository": {
     "type": "git",
