@@ -29,9 +29,12 @@ Each language also has its own example (`<preview>/locales/<code>/example.csv`, 
 | `<preview>/iw/` | Address becomes `/he/` |
 | `<preview>/fr/`, `<preview>/` | The browser's language if supported (Lithuanian browser → `/lt/`), otherwise `/en/` |
 | `<preview>/he/any/thing` | The Hebrew page, not a 404 |
+| `<preview>/uk/organizers/`, `/UK/Organizers` | The organisers' page (section 6); address `/uk/organizers/` |
+| `<preview>/uk/xyz/`, `<preview>/he/organizers/` | Address becomes `/uk/`, `/he/` |
 | `<preview>/fonts/WMHTV8-SemiBold.ttf`, `<preview>/locales/he/template.pdf` | The file itself, not the page |
 
 On the **production** site (after a merge to `main`) the draft languages must not open: `/en/`, `/he/`, `/lt/` end on `/uk/`.
+`/uk/organizers/` opens there too (by its link only); `/en/organizers/` ends on `/uk/organizers/`.
 
 ## 2. `/he/`
 
@@ -65,29 +68,26 @@ On the **production** site (after a merge to `main`) the draft languages must no
    `Įgaudė Mažylienė`, `ąčęėįšųūž ĄČĘĖĮŠŲŪŽ`; no skip dialog. Accents sit on their letters in the PDF (macOS Preview).
 3. **Zip**: `sertifikatai.zip`; entries keep the letters, e.g. `03_Rūta_Petraitytė_Žemaitienė.pdf`.
 4. `uk-with-hebrew.txt` gives the skip dialog, as on `/uk/`.
-5. While the template is a copy of the Ukrainian one, its own text (e.g. "отримує") is Ukrainian. Expected.
+5. The template is the Lithuanian 2026 one ("Šis pažymėjimas įteikiamas"). A long name in two lines stays under the label
+   (its capitals' accents about 2 pt below it) and its ogoneks above the line.
 
 ## 5. `/en/`
 
-Opens, creates certificates (`certificates.zip`), and `uk-with-hebrew.txt` gives the skip dialog.
+Opens with the English 2026 template ("This certificate is awarded to"), creates certificates (`certificates.zip`), and
+`uk-with-hebrew.txt` gives the skip dialog.
 
-## 6. `/uk/` print test of the templates
+## 6. `/uk/organizers/` and printing from Chrome
 
-On the deploy preview (not on production: there the selector must not exist).
-
-1. `/uk/` shows "Шаблон (тест друку)" above the buttons with "Поточний (2025)" chosen; `/he/`, `/en/`, `/lt/` have no selector.
-2. Create certificates, then choose another template: the certificates are dropped (download and print off), the preview shows the
-   new template, the status says "Шаблон змінено — сформуйте сертифікати ще раз."
-3. "Новий, CMYK": the preview shows the whole page with its 3 mm bleed (slightly taller than A4), not stretched.
-4. On each variant: `Іван Бойко`, `Олександра-Анастасія Костянтинопольська-Вишневецька Святославівна` (two lines),
-   `José Núñez`, `Мар’яна Ґудзь`. The name sits on the line, under "Сертифікат отримує", in the navy of the template text; with
-   two names, each page has only its own name (preview and the print PDF).
-5. Zip: `sertyfikaty-rgb-2026.zip`, `sertyfikaty-cmyk-2026.zip` (the 2025 one `sertyfikaty.zip`); the PDF's title (Preview → Tools →
-   Show Inspector) ends in `(RGB 2026)` / `(CMYK 2026)`.
-6. **Print** one certificate of each variant on the printer that will be used: the colours of the dots and the navy, the name's colour
-   against the template text, sharpness. For the CMYK file at a print shop: it is A4 + 3 mm bleed (trim box set), DeviceCMYK without
-   an output profile. Then decide RGB or CMYK (plan, Task 15).
-7. On production after a merge: `/uk/` has no selector and prints the 2025 template.
+1. **Page**: heading "Сертифікати організаторів «Година ШІ»", "Список організаторів", counter "Організаторів: N"; the preview
+   shows the organisers' template ("Усе починається з вас!"). Nothing on `/uk/` links to it.
+2. **Search engines**: DevTools → Elements, `<head>` has `<meta name="robots" content="noindex">`; `/uk/` has none.
+3. `Олена Коваленко`, `Мар’яна Ґудзь-Їжакевич`, `Олександра-Анастасія Костянтинопольська-Вишневецька Святославівна` (two
+   lines): the name sits on the line under "Сертифікат отримує", in the navy of the template text, clear of the green dot.
+4. **Zip**: `sertyfikaty-orhanizatoriv.zip`, entries like `01_Olena_Kovalenko.pdf`; the PDF's title (Preview → Tools → Show
+   Inspector) is "Сертифікати організаторів — Година ШІ".
+5. **Print from Chrome** on A4 ("Друкувати", then Ctrl/Cmd + P), on `/uk/`, `/en/`, `/lt/` and `/uk/organizers/`: the whole
+   certificate comes out, with the right part and the logo (not only a square on the left). A template exported from Figma
+   again must be flattened first (README, "Templates from Figma").
 
 ## 7. Netlify only (DevTools → Network, filter Font)
 

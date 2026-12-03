@@ -25,7 +25,8 @@ Branch: `feat/i18n`. Tasks 2–8 must leave `/uk/` fully working with green test
 | `src/filenames.ts` | Strategies per locale (Task 7) |
 | `src/csv.ts`, `src/names.ts` | Take header words, fallback encoding, normalisation policy from the locale |
 | `src/layout.ts`, `src/certificate.ts` | Take the locale's name style (box, colour, synthetic bold) and font |
-| `public/locales/<lang>/` | `template.pdf`, `example.csv`; `uk` also `template-2026-rgb.pdf`, `template-2026-cmyk.pdf` (print test, Task 15) |
+| `public/locales/<lang>/` | `template.pdf`, `example.csv`; `uk` also `template-organizers.pdf` (Task 17) |
+| `assets/figma/`, `scripts/flatten-template.ts` | Figma exports, and the script that flattens them into templates (Task 16) |
 | `netlify.toml` | Catch-all rewrite `/*` → `/index.html` (200) |
 | `README.md` | Project overview, how to add a language |
 
@@ -183,7 +184,7 @@ Partly blocked: the final designs exist only for `he` so far.
 Nothing blocks the merge any more: the functionality is verified on the deploy preview of `8a2df0b`. What is left is the review of the texts by native speakers, which only decides when a draft locale becomes `ready`.
 
 **Not blocking the merge** (needed before a locale becomes `ready`)
-- [ ] Final `uk` (redesign), `en` and `lt` templates at `public/locales/<lang>/template.pdf`; move the 2025 template to `assets/` when it is replaced (`template-2025.pdf` already lives there); calibrate their `nameStyle`; fonts for them.
+- [x] Final `uk` (redesign), `en` and `lt` templates at `public/locales/<lang>/template.pdf` (2026-12-03, from Figma, flattened: Task 16), one calibration `NAME_STYLE_2026`, Wix Madefor Display Bold. The 2025 template stays only in `assets/template-2025.pdf`.
 - [x] Niqqud positioned (2026-11-11): runs with combining marks are drawn glyph by glyph at fontkit's GPOS positions, runs without marks exactly as before. Checked in the macOS renderer (`שָׁלוֹם כֹּהֵן`, `דָּנִיֵּאל לֵוִי`, mixed `יוֹסֵף Cohen 2`); tests check that vowel points and dagesh are centred on their letter and the shin dot is on the right, and fail without the offsets. Commit: `feat: position niqqud and other combining marks in the pdf`
 - [x] Ask for a TrueType (.ttf) build of Wix Madefor Hebrew (and Bold): received Regular and SemiBold (see above).
 - [ ] Check a Hebrew PDF in Acrobat and on a printer.
@@ -230,10 +231,29 @@ compared before one of them replaces the 2025 template. Spec: "Print test of tem
 - [x] Found in the preview: on the CMYK file every name landed on every page (a direct `/Contents` array shared by the copied pages). Commit: `fix: keep each name on its own page when the template has several content streams`
 - [x] Selector "Шаблон (тест друку)" on `/uk/` where drafts are: "Поточний (2025)" (default), "Новий, RGB (A4)", "Новий, CMYK (A4 + 3 мм на обріз)"; changing it drops created certificates and loads the template; `sertyfikaty-rgb-2026.zip` / `sertyfikaty-cmyk-2026.zip` and the PDF title marked with the variant. Commit: `feat: choose the certificate template for a print test on uk previews`
 - [x] Checked in the macOS renderer on every variant: a short name, a very long one (two lines), `José Núñez`, `Мар’яна Ґудзь`, a wide capitalised name ending in `Å` (clear of the green dot). Checked in Chrome: the selector on `/uk/` in dev, none on `/he/`, `/en/`, `/lt/`, none in a production build (`/he/` ends on `/uk/` there); downloads carry the variant's archive name, title and colour operator.
-- [ ] **Print test (user):** print certificates of each variant (`docs/manual-testing.md`, section 6), on the printer that will be used.
-- [ ] **Decision (user, after the print test): RGB or CMYK.** Then the chosen file becomes `public/locales/uk/template.pdf` with its `nameStyle` as the locale's, the 2025 template moves to `assets/`, the other 2026 file is removed, and the selector with `printTest` goes away (or stays for the next design).
+- [x] **Print test (user).** It showed the print defect of Figma files (Task 16).
+- [x] **Decision (user, 2026-12-03): RGB.** The flattened RGB file is `public/locales/uk/template.pdf` with `NAME_STYLE_2026`; the CMYK file, the selector and `printTest` are removed; the archive and the PDF title are `sertyfikaty.zip` and `Сертифікати — Година ШІ` again. The colour space of the name, A4 by the trim box and the `/Contents` fix stay. Commit: `fix: print ukrainian certificates on the flattened 2026 rgb template`
 - [ ] The name line slopes by about 1 pt over its length in both files; the user checks it and fixes it in the PDF if needed (the calibration takes the highest end, so it holds).
-- [ ] After that: the website design from Figma (separate task; analysis first).
+- [ ] After that: the website design from Figma (separate task; analysis delivered 2026-12-03; implementation only on the user's command).
+
+### Task 16: Print defect of Figma templates
+
+Found 2026-12-03 by the user: printed from Chrome on A4, the RGB certificates lost their right part. Spec: "Print defect of Figma templates".
+
+- [x] Cause found: Figma's soft masks (alpha groups of one rectangle) and transparency groups; Chrome places the mask unrotated when it turns a landscape page onto portrait A4. A flattened file printed whole (confirmed by the user).
+- [x] `scripts/flatten-template.ts` (`npm run flatten-template -- <export> <template>`): each mask → the same clip, groups dropped; anything else stops it. `printProblems()` lists what would print badly. Tests on synthetic Figma-like files (12). Commit: `feat: add a script that removes figma's soft masks from templates`
+- [x] Figma exports kept in `assets/figma/`; tests check that every template (and audience template) prints whole and is exactly the flattened form of its export. macOS renders before and after differ by at most 3/255 (anti-aliasing).
+- [x] `en` and `lt` 2026 templates from the user (Figma, the same layout), flattened, `NAME_STYLE_2026` (ogoneks and Lithuanian capitals measured). Checked in the macOS renderer with long two-line English and Lithuanian names. The Lithuanian template shows `hourofai.com.ua`; kept for now (user). Commit: `feat: add the 2026 english and lithuanian templates`
+- [ ] **Print check (user)** on the deploy preview: `/uk/`, `/en/`, `/lt/`, `/uk/organizers/` from Chrome on A4 come out whole (`docs/manual-testing.md`, section 6).
+
+### Task 17: Organisers' certificates at `/uk/organizers/`
+
+Requested 2026-12-03: a separate URL where the user makes certificates for event organisers and sends them the files. Spec: "Audience pages".
+
+- [x] Decisions (user, 2026-12-03): the URL `/uk/organizers/`; on production after the deploy preview is checked, reached by its link only; the texts as proposed.
+- [x] `audiences` in the locale, `withAudience()`, the router reads the second segment; `noindex` on audience pages. Template flattened from `assets/figma/uk-organizers.pdf` (the participants' layout, the same name style). Commit: `feat: certificates for event organisers at /uk/organizers/`
+- [x] Checked in Chrome on a production build: `/uk/organizers/` (texts, `noindex`, its template), `/UK/Organizers` → `/uk/organizers/`, `/uk/xyz/` → `/uk/`, `/en/organizers/` → `/uk/organizers/` (no `en` in production); a download is `sertyfikaty-orhanizatoriv.zip` with `01_Olena_Kovalenko.pdf`, `02_Mariana_Gudz.pdf`. In dev `/en/organizers/` → `/en/`. macOS render of an organiser's certificate.
+- [ ] On the deploy preview (user): the same, then a print from Chrome.
 
 ### Notes
 

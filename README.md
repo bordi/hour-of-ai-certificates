@@ -19,7 +19,7 @@ The language is chosen by the code in the URL: `/uk/`, `/en/`, `/he/`, `/lt/`. T
 | `ar` | Arabic | not approved; may be added later |
 
 **Draft** means not ready for the live site yet: the final template, its calibration, reviewed texts and the zip check are not
-all in place (`he` has its final template; `en` and `lt` still use a copy of the Ukrainian one). Drafts are served by `npm run dev` and on
+all in place (`he`, `en` and `lt` have their final templates; their texts still need a review). Drafts are served by `npm run dev` and on
 Netlify deploy previews, never on the production site.
 
 The Hebrew page is for the Israeli initiative [Hour of Vibe Code](https://hourofvibecode.co.il) ("שעת הוויב קוד"). The Lithuanian
@@ -33,6 +33,15 @@ page is Hour of AI in Lithuania, adapted from the Ukrainian one.
 
 Unknown codes such as `/fr/` take the same path as a missing code. The page is one `index.html`; Netlify rewrites every path
 to it, and the script does the redirecting.
+
+### Organisers' certificates
+
+`/uk/organizers/` makes certificates for event organisers, for the Hour of AI team to send them: the same page with the
+organisers' template (`public/locales/uk/template-organizers.pdf`) and its own texts, archive `sertyfikaty-orhanizatoriv.zip`
+and PDF title. It is on the production site but reached only by its link (nothing links to it, browser languages never lead
+there, `noindex` keeps it out of search engines). A locale's pages for other recipients are its `audiences` in
+`src/locales/<code>.ts`: a URL slug with a template, a name style and the messages that differ. `/UK/Organizers` becomes
+`/uk/organizers/`; an unknown second segment (`/uk/xyz/`) leads to `/uk/`.
 
 ## Run it
 
@@ -60,7 +69,7 @@ Vanilla TypeScript with Vite; no framework. Pure modules are unit-tested in Node
 ```
 index.html                 markup (texts are filled in from the locale: data-i18n attributes)
 src/main.ts                entry: routes to a language, then loads app.ts
-src/router.ts              makes the URL canonical (/<code>/), activates the locale
+src/router.ts              makes the URL canonical (/<code>/ or /<code>/<audience>/), activates the locale
 src/detect-locale.ts       URL code / browser languages → locale code
 src/i18n.ts                t(), plural forms (Intl.PluralRules), <html lang dir>
 src/locales/               one file per language + the registry; types in types.ts
@@ -72,7 +81,9 @@ src/bidi.ts                right-to-left names (Unicode bidi, run by run)
 src/glyphs.ts, skip-dialog.ts   names the font cannot draw, and the dialog about them
 src/filenames.ts, zip.ts   file names inside the .zip
 src/preview.ts             pdf.js preview
-public/locales/<code>/     template.pdf and example.csv of each language
+public/locales/<code>/     template.pdf and example.csv of each language (uk also template-organizers.pdf)
+assets/figma/              Figma exports the templates are flattened from
+scripts/flatten-template.ts   takes Figma's soft masks out of a template (see "Templates from Figma")
 public/fonts/              certificate fonts, the Hebrew UI font, and their licence
 tests/fixtures/            class lists for checking the site by hand
 docs/superpowers/          design specs and implementation plans
@@ -121,18 +132,27 @@ Each locale has a `nameStyle`: `box` (PDF points of that template, origin bottom
 | `maxSize`, `minSize` | font size range for one line (the size shrinks to fit) |
 | `twoLineMaxSize`, `twoLineBottomY`, `lineHeight` | the two-line layout used when one line would be smaller than `minSize` |
 
-`uk` and `en` use the 2025 Ukrainian template's style (`NAME_BOX` in `src/layout.ts`); `he` has its own in `src/locales/he.ts`.
+`uk`, `en`, `lt` and the organisers' page share the 2026 design's style (`NAME_STYLE_2026` in `src/locales/name-styles.ts`):
+the templates have one layout in every language. `he` has its own in `src/locales/he.ts`.
 To calibrate a new template: find the name line and the label above it, place the baseline so descenders clear the line and the
 tallest letters stay under the label (the font's metrics tell you how far they reach), then create certificates for a short name, a
 very long one (two lines), a mixed one and one with accents, and look at the PDF. The spec's "Template calibration" has the
 measurements of each template. A test checks that each box lies inside its template's trim box.
 
-### Print test of templates
+### Templates from Figma
 
-Where drafts are shown (`npm run dev`, deploy previews), `/uk/` has a selector "Шаблон (тест друку)" above the buttons: the current
-2025 template (default), the new RGB one and the new CMYK one with bleed (`printTest` in `src/locales/uk.ts`). Each has its own name
-style, archive name (`sertyfikaty-rgb-2026.zip`, `sertyfikaty-cmyk-2026.zip`) and PDF title. Production has no selector. It is
-temporary: after the print test one template stays (plan, Task 15).
+A PDF exported from Figma clips with soft masks and transparency groups. Chrome prints such a page without its right part when
+it fits a landscape certificate on portrait A4 (only a 595 × 595 square comes out). So a Figma export is never used as it is:
+
+```bash
+cp ~/Downloads/export.pdf assets/figma/<code>-participants.pdf
+npm run flatten-template -- assets/figma/<code>-participants.pdf public/locales/<code>/template.pdf
+```
+
+The script replaces each soft mask with the same clip and drops the groups; it stops with an error if the file has anything it
+cannot replace exactly (partial transparency, blend modes). A test fails if any template still has soft masks of graphics states
+or transparency groups, and another checks that each template is the flattened form of its export in `assets/figma/` (list
+`FROM_FIGMA` in `tests/locales.test.ts`). Look at the result in macOS Preview before committing.
 
 ## Deployment
 
@@ -153,5 +173,5 @@ languages only on previews. Production never shows them.
   has a number (`Прізвище;Ім’я`, `Vardas;Pavardė`, `שם פרטי;שם משפחה`). A one-column list whose first name contains a header word
   and no number (`Клас Іван`, `Student Anna`) is still taken for a header; the page asks to check the list after importing.
 - The English, Hebrew and Lithuanian texts are a first draft and need a native speaker's review.
-- Final templates for `uk` (redesign, now in a print test: plan, task 15), `en` and `lt` are still to come (plan, task 13); `he` has its final template. The UI is not final either; texts live in the locale
-  files, so a new design only replaces `index.html` and `src/styles.css`.
+- The UI is not final yet (the Figma design comes later); texts live in the locale files, so a new design only replaces
+  `index.html` and `src/styles.css`.
