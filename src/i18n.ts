@@ -30,6 +30,13 @@ export function applyToDocument(doc: Document = document): void {
   doc.documentElement.lang = active.code;
   doc.documentElement.dir = active.dir;
   doc.title = t('title');
+  if (active.audience) {
+    // An audience page is shared by link only.
+    const robots = doc.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex';
+    doc.head.append(robots);
+  }
   doc.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n as MessageKey);
   });

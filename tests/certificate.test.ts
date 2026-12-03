@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { canSubset, createEngineProbe, placeGlyphs, renderCertificates, type Assets } from '../src/certificate';
-import { LOCALES } from '../src/locales';
+import { LOCALES, withAudience } from '../src/locales';
 
 const assets: Assets = {
   template: new Uint8Array(readFileSync(`public${LOCALES.uk.templateUrl}`)),
@@ -79,6 +79,21 @@ describe('renderCertificates', () => {
     const names = ['Ivan Smith', 'Тарас Шевченко', 'José Müller 2'];
     const texts = await pageTexts(await renderCertificates(rtl, names));
     names.forEach((n, i) => expect(texts[i]).toContain(n));
+  });
+});
+
+describe('organisers\' certificates (/uk/organizers/)', () => {
+  it('put the names on the organisers\' template, one A4 page each, under their own title', async () => {
+    const page = withAudience(LOCALES.uk, 'organizers')!;
+    const template = new Uint8Array(readFileSync(`public${page.templateUrl}`));
+    const names = ['Олена Коваленко', 'Олександра-Анастасія Костянтинопольська-Вишневецька Святославівна'];
+    const bytes = await renderCertificates({ ...assets, template, name: page.nameStyle, title: page.messages.pdfTitle }, names);
+    const doc = await PDFDocument.load(bytes);
+    expect(doc.getPageCount()).toBe(2);
+    expect(doc.getPage(0).getSize()).toEqual({ width: 842, height: 595 });
+    expect(doc.getTitle()).toBe('Сертифікати організаторів — Година ШІ');
+    const texts = await pageTexts(bytes);
+    names.forEach((n, i) => n.split(' ').forEach((part) => expect(texts[i]).toContain(part)));
   });
 });
 

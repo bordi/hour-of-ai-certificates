@@ -16,6 +16,25 @@ export const uk: Locale = {
   fileNameStrategy: 'kmu-2010',
   // The 2026 template, flattened from assets/figma/uk-participants.pdf (scripts/flatten-template.ts).
   nameStyle: NAME_STYLE_2026,
+  audiences: {
+    // Certificates the Hour of AI team makes for event organisers and sends them. The template, flattened from
+    // assets/figma/uk-organizers.pdf, has the participants' layout, so the same name style fits it.
+    organizers: {
+      templateUrl: '/locales/uk/template-organizers.pdf',
+      nameStyle: NAME_STYLE_2026,
+      messages: {
+        title: 'Сертифікати організаторів «Година ШІ»',
+        heading: 'Сертифікати організаторів «Година ШІ»',
+        lead: 'Вставте список організаторів — по одному імені в рядку — і отримайте іменні сертифікати.',
+        namesLabel: 'Список організаторів',
+        studentCount: 'Організаторів: {count}',
+        hintCsv:
+          'Файл CSV або TXT: один організатор у рядку. Якщо колонок кілька (напр. «Прізвище;Ім’я»), їх буде об’єднано через пробіл. Рядок заголовка пропускається.',
+        pdfTitle: 'Сертифікати організаторів — Година ШІ',
+        archiveFileName: 'sertyfikaty-orhanizatoriv.zip',
+      },
+    },
+  },
   messages: {
     title: 'Сертифікати «Година ШІ»',
     heading: 'Сертифікати «Година ШІ»',

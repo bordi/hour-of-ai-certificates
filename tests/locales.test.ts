@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, it, expect } from 'vitest';
-import { LOCALES, filterLocales, getLocale, type NameStyle, type Plural } from '../src/locales';
+import { LOCALES, filterLocales, getLocale, withAudience, type NameStyle, type Plural } from '../src/locales';
 import { flattenTemplate, printProblems } from '../scripts/flatten-template';
 import { decodeText, parseCsvNames } from '../src/csv';
 import { createFontCoverage, splitByCoverage } from '../src/glyphs';
@@ -160,6 +160,7 @@ const FROM_FIGMA = [
   ['uk-participants.pdf', LOCALES.uk.templateUrl],
   ['en-participants.pdf', LOCALES.en.templateUrl],
   ['lt-participants.pdf', LOCALES.lt.templateUrl],
+  ['uk-organizers.pdf', LOCALES.uk.audiences!.organizers.templateUrl],
 ] as const;
 
 describe.each(FROM_FIGMA)('template from assets/figma/%s', (source, templateUrl) => {
@@ -173,5 +174,46 @@ describe.each([LOCALES.uk, LOCALES.en, LOCALES.lt])('$code template', (locale) =
   it('is the 2026 design, with one calibration for all of them: the name in its navy #06063A, RGB like the template', () => {
     expect(locale.nameStyle).toBe(LOCALES.uk.nameStyle);
     expect(locale.nameStyle.color).toEqual({ space: 'rgb', value: [0.023529, 0.023529, 0.227451] });
+  });
+});
+
+const audiencePages = Object.values(LOCALES).flatMap((locale) =>
+  Object.keys(locale.audiences ?? {}).map((slug) => ({ id: `${locale.code}/${slug}`, locale, page: withAudience(locale, slug)! })),
+);
+
+describe('audience pages', () => {
+  it('uk has the organisers\' page; no other locale has one yet', () => {
+    expect(audiencePages.map((a) => a.id)).toEqual(['uk/organizers']);
+  });
+
+  it('withAudience knows only the slugs a locale lists', () => {
+    expect(withAudience(LOCALES.uk, 'xyz')).toBeUndefined();
+    expect(withAudience(LOCALES.uk, 'toString')).toBeUndefined();
+    expect(withAudience(LOCALES.he, 'organizers')).toBeUndefined();
+  });
+
+  describe.each(audiencePages)('$id', ({ locale, page }) => {
+    it('has a URL slug of lower-case letters, and a template of its own that exists', () => {
+      expect(page.audience).toMatch(/^[a-z-]+$/);
+      expect(page.templateUrl).not.toBe(locale.templateUrl);
+      expect(existsSync(`public${page.templateUrl}`), page.templateUrl).toBe(true);
+    });
+
+    it('puts the name inside its template, which is A4 landscape and prints whole from Chrome', async () => {
+      await expectNameInsideTemplate(page.templateUrl, page.nameStyle);
+      expect(printProblems(await PDFDocument.load(readFileSync(`public${page.templateUrl}`)))).toEqual([]);
+    });
+
+    it("keeps the locale's other texts and names its files apart from the locale's", () => {
+      expect(page.messages.archiveFileName).not.toBe(locale.messages.archiveFileName);
+      expect(page.messages.pdfTitle).not.toBe(locale.messages.pdfTitle);
+      expect(page.messages.archiveFileName).toMatch(locale.fileNameStrategy === 'kmu-2010' ? /^[\x21-\x7e]+\.zip$/ : /\.zip$/);
+      for (const [key, value] of Object.entries(page.messages)) {
+        const own = locale.audiences![page.audience!].messages[key as keyof typeof page.messages];
+        expect(value, key).toEqual(own ?? locale.messages[key as keyof typeof page.messages]);
+        for (const form of forms(value)) expect(form.trim(), key).not.toBe('');
+      }
+      expect(placeholders(page.messages.studentCount)).toEqual(['count']);
+    });
   });
 });

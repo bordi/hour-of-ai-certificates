@@ -1,10 +1,10 @@
 import { detectLocale } from './detect-locale';
 import { setLocale } from './i18n';
-import { supportedLocales, type Locale } from './locales';
+import { supportedLocales, withAudience, type Locale } from './locales';
 
 /**
- * Makes the URL canonical (`/<code>/`) and activates that locale.
- * Returns false when it redirected instead; the page reloads on the new URL.
+ * Makes the URL canonical (`/<code>/`, or `/<code>/<audience>/` for an audience page of that locale) and activates
+ * that locale. Returns false when it redirected instead; the page reloads on the new URL.
  */
 export function route(
   loc: Location = location,
@@ -16,11 +16,15 @@ export function route(
     languages,
     locales.map((locale) => locale.code),
   );
-  const path = `/${code}/`;
+  const locale = locales.find((l) => l.code === code)!;
+  // An unknown second segment (`/uk/index.html`, `/uk/xyz/`) leads to the locale's own page.
+  const slug = loc.pathname.split('/')[2]?.toLowerCase() ?? '';
+  const audience = slug ? withAudience(locale, slug) : undefined;
+  const path = audience ? `/${code}/${slug}/` : `/${code}/`;
   if (loc.pathname !== path) {
     loc.replace(path + loc.search + loc.hash);
     return false;
   }
-  setLocale(locales.find((locale) => locale.code === code)!);
+  setLocale(audience ?? locale);
   return true;
 }

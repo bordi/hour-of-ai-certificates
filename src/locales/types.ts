@@ -92,6 +92,16 @@ export interface NameStyle {
   emboldening: number;
 }
 
+/**
+ * Another page of a locale for other recipients, at `/<code>/<slug>/`: its own template and the texts that differ.
+ * Reached only by its link: language detection never leads there.
+ */
+export interface Audience {
+  templateUrl: string;
+  nameStyle: NameStyle;
+  messages: Partial<Messages>;
+}
+
 export interface Locale {
   code: string;
   dir: Direction;
@@ -105,4 +115,8 @@ export interface Locale {
   name: NamePolicy;
   fileNameStrategy: FileNameStrategy;
   nameStyle: NameStyle;
+  /** Pages for other recipients, by URL slug (lower case). */
+  audiences?: Readonly<Record<string, Audience>>;
+  /** Set on the locale of an audience page (see `withAudience`): its slug. Such a page is kept out of search engines. */
+  audience?: string;
 }

@@ -4,7 +4,7 @@ import { lt } from './lt';
 import { uk } from './uk';
 import type { Locale } from './types';
 
-export type { CsvRules, Direction, FileNameStrategy, Locale, LocaleStatus, Messages, NameColor, NamePolicy, NameStyle, Plural } from './types';
+export type { Audience, CsvRules, Direction, FileNameStrategy, Locale, LocaleStatus, Messages, NameColor, NamePolicy, NameStyle, Plural } from './types';
 
 export const LOCALES = { uk, en, he, lt } satisfies Record<string, Locale>;
 
@@ -24,3 +24,16 @@ export function filterLocales(locales: readonly Locale[], includeDrafts: boolean
 /** The locales this build serves: what routing and language detection may pick from. */
 export const supportedLocales = (): Locale[] => filterLocales(Object.values(LOCALES), DRAFTS_ENABLED);
 
+
+/** The locale as its audience page shows it: that page's template, name style and texts; undefined for an unknown slug. */
+export function withAudience(locale: Locale, slug: string): Locale | undefined {
+  const audience = locale.audiences && Object.hasOwn(locale.audiences, slug) ? locale.audiences[slug] : undefined;
+  if (!audience) return undefined;
+  return {
+    ...locale,
+    templateUrl: audience.templateUrl,
+    nameStyle: audience.nameStyle,
+    messages: { ...locale.messages, ...audience.messages },
+    audience: slug,
+  };
+}
