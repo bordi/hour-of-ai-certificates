@@ -1,5 +1,5 @@
 import type { Locale } from './types';
-import { UK_TEMPLATE_NAME_STYLE } from './uk';
+import { TEMPLATE_2025_NAME_STYLE } from './name-styles';
 
 // Hour of AI in Lithuania, "DI valanda" (DI = dirbtinis intelektas), adapted from the Ukrainian page.
 // Draft wording: needs a review by a native speaker before this locale becomes `ready`.
@@ -19,8 +19,8 @@ export const lt: Locale = {
   // The font draws ' itself (foreign names such as O'Brien); only the modifier letter ʼ is missing from it.
   name: { apostrophes: 'ʼ' },
   fileNameStrategy: 'keep',
-  // Same template as uk until the Lithuanian one arrives.
-  nameStyle: UK_TEMPLATE_NAME_STYLE,
+  // The 2025 Ukrainian template until the Lithuanian one arrives.
+  nameStyle: TEMPLATE_2025_NAME_STYLE,
   messages: {
     title: 'Sertifikatai „DI valanda“',
     heading: 'Sertifikatai „DI valanda“',

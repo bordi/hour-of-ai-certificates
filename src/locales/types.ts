@@ -92,30 +92,6 @@ export interface NameStyle {
   emboldening: number;
 }
 
-/** One certificate template a print test can choose (a temporary tool, see `PrintTest`). */
-export interface TemplateVariant {
-  id: string;
-  /** Shown in the selector; in the locale's language only. */
-  label: string;
-  templateUrl: string;
-  nameStyle: NameStyle;
-  /** Marks the variant, so files from different templates are told apart after a print test. */
-  archiveFileName: string;
-  pdfTitle: string;
-}
-
-/**
- * A selector of templates for a print test, shown only where draft locales are (dev, deploy previews). The first variant
- * is what the locale prints without it, so production stays as it is. Its texts live here, not in `Messages`: the tool is
- * temporary and only for this locale.
- */
-export interface PrintTest {
-  label: string;
-  /** Status after the template was changed (certificates must be created again). */
-  changed: string;
-  variants: readonly [TemplateVariant, ...TemplateVariant[]];
-}
-
 export interface Locale {
   code: string;
   dir: Direction;
@@ -129,5 +105,4 @@ export interface Locale {
   name: NamePolicy;
   fileNameStrategy: FileNameStrategy;
   nameStyle: NameStyle;
-  printTest?: PrintTest;
 }

@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, it, expect } from 'vitest';
-import { LOCALES, filterLocales, getLocale, templateVariants, type NameStyle, type Plural } from '../src/locales';
+import { LOCALES, filterLocales, getLocale, type NameStyle, type Plural } from '../src/locales';
+import { flattenTemplate, printProblems } from '../scripts/flatten-template';
 import { decodeText, parseCsvNames } from '../src/csv';
 import { createFontCoverage, splitByCoverage } from '../src/glyphs';
 
@@ -89,6 +90,10 @@ describe.each(Object.entries(LOCALES))('locale %s', (key, locale) => {
     await expectNameInsideTemplate(locale.templateUrl, locale.nameStyle);
   });
 
+  it('has a template that prints whole from Chrome: no soft masks of graphics states, no transparency groups', async () => {
+    expect(printProblems(await PDFDocument.load(readFileSync(`public${locale.templateUrl}`)))).toEqual([]);
+  });
+
   it('its font can draw every name of its example list', () => {
     const hasGlyph = createFontCoverage(new Uint8Array(readFileSync(`public${locale.fontUrl}`)));
     const text = decodeText(new Uint8Array(readFileSync(`public${locale.exampleCsvUrl}`)), locale.csv.fallbackEncoding);
@@ -150,49 +155,18 @@ describe('registered locales', () => {
   });
 });
 
-describe('print-test templates', () => {
-  it('are offered only where drafts are (dev, deploy previews), and only on /uk/', () => {
-    expect(templateVariants(LOCALES.uk, true).map((v) => v.id)).toEqual(['2025', 'rgb-2026', 'cmyk-2026']);
-    expect(templateVariants(LOCALES.uk, false)).toEqual([]);
-    for (const locale of [LOCALES.en, LOCALES.he, LOCALES.lt]) expect(templateVariants(locale, true)).toEqual([]);
+/** Templates made from a Figma export in assets/figma/ by `npm run flatten-template -- <export> <template>`. */
+const FROM_FIGMA = [['uk-participants.pdf', LOCALES.uk.templateUrl]] as const;
+
+describe.each(FROM_FIGMA)('template from assets/figma/%s', (source, templateUrl) => {
+  it(`is ${templateUrl}, flattened (run the script again after replacing the export)`, async () => {
+    const { bytes } = await flattenTemplate(new Uint8Array(readFileSync(`assets/figma/${source}`)));
+    expect(Buffer.from(bytes).equals(readFileSync(`public${templateUrl}`))).toBe(true);
   });
+});
 
-  const variants = LOCALES.uk.printTest!.variants;
-
-  it('start with what /uk/ prints without them, so production is unchanged', () => {
-    const [first] = variants;
-    const { uk } = LOCALES;
-    expect(first).toMatchObject({
-      templateUrl: uk.templateUrl,
-      nameStyle: uk.nameStyle,
-      archiveFileName: uk.messages.archiveFileName,
-      pdfTitle: uk.messages.pdfTitle,
-    });
-  });
-
-  it.each(variants)('$id: puts the name inside its own template, A4 landscape by its trim box', async (variant) => {
-    expect(existsSync(`public${variant.templateUrl}`), variant.templateUrl).toBe(true);
-    await expectNameInsideTemplate(variant.templateUrl, variant.nameStyle);
-  });
-
-  it('draw the name in the colour space of the template: CMYK on the print file, RGB on the others', () => {
-    expect(variants.map((v) => [v.id, v.nameStyle.color.space])).toEqual([
-      ['2025', 'rgb'],
-      ['rgb-2026', 'rgb'],
-      ['cmyk-2026', 'cmyk'],
-    ]);
-    expect(variants[1].nameStyle.color.value).toEqual([0.023529, 0.023529, 0.227451]); // #06063A, the template's navy
-    expect(variants[2].nameStyle.color.value).toEqual([0.992, 0.945, 0.406, 0.563]); // its navy inks
-  });
-
-  it('mark the archive and the PDF title with the variant', () => {
-    expect(variants.map((v) => v.archiveFileName)).toEqual(['sertyfikaty.zip', 'sertyfikaty-rgb-2026.zip', 'sertyfikaty-cmyk-2026.zip']);
-    expect(variants.map((v) => v.pdfTitle)).toEqual([
-      'Сертифікати — Година ШІ',
-      'Сертифікати — Година ШІ (RGB 2026)',
-      'Сертифікати — Година ШІ (CMYK 2026)',
-    ]);
-    for (const { archiveFileName } of variants) expect(archiveFileName).toMatch(/^[\x21-\x7e]+\.zip$/);
-    expect(new Set(variants.map((v) => v.id)).size).toBe(variants.length);
+describe('uk template', () => {
+  it('is the 2026 design: the name in its navy #06063A, RGB like the template', () => {
+    expect(LOCALES.uk.nameStyle.color).toEqual({ space: 'rgb', value: [0.023529, 0.023529, 0.227451] });
   });
 });

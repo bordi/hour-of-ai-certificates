@@ -25,6 +25,12 @@ async function pageTexts(bytes: Uint8Array): Promise<string[]> {
 }
 
 describe('renderCertificates', () => {
+  it('names with accents, apostrophes and two lines all land on the uk template', async () => {
+    const names = ['Іван Бойко', 'Олександра-Анастасія Костянтинопольська-Вишневецька Святославівна', 'José Núñez', 'Мар’яна Ґудзь'];
+    const texts = await pageTexts(await renderCertificates(assets, names));
+    names.forEach((n, i) => n.split(' ').forEach((part) => expect(texts[i]).toContain(part)));
+  });
+
   it('one name → one A4-landscape page containing the name', async () => {
     const bytes = await renderCertificates(assets, ['Шевченко Тарас']);
     const doc = await PDFDocument.load(bytes);
@@ -48,13 +54,12 @@ describe('renderCertificates', () => {
     const page = source.addPage([842, 595]);
     const streams = [source.context.register(source.context.flateStream('q Q')), source.context.register(source.context.flateStream('q Q'))];
     page.node.set(PDFName.of('Contents'), source.context.obj(streams));
-    for (const template of [await source.save(), new Uint8Array(readFileSync('public/locales/uk/template-2026-cmyk.pdf'))]) {
-      const texts = await pageTexts(await renderCertificates({ ...assets, template }, ['Леся Українка', 'Іван Франко']));
-      expect(texts[0]).toContain('Леся');
-      expect(texts[0]).not.toContain('Франко');
-      expect(texts[1]).toContain('Франко');
-      expect(texts[1]).not.toContain('Леся');
-    }
+    const template = await source.save();
+    const texts = await pageTexts(await renderCertificates({ ...assets, template }, ['Леся Українка', 'Іван Франко']));
+    expect(texts[0]).toContain('Леся');
+    expect(texts[0]).not.toContain('Франко');
+    expect(texts[1]).toContain('Франко');
+    expect(texts[1]).not.toContain('Леся');
   });
 
   it('combined PDF stays small (template resources shared)', async () => {
@@ -103,21 +108,6 @@ describe('name colour', () => {
     const ops = await nameColorOps({ ...assets.name, emboldening: 0.025, color: { space: 'cmyk', value: [0.1, 0.2, 0.3, 0.4] } });
     expect(ops).toContain('0.1 0.2 0.3 0.4 K');
     expect(ops).toContain('0.1 0.2 0.3 0.4 k');
-  });
-});
-
-describe.each(LOCALES.uk.printTest!.variants)('print-test template $id', (variant) => {
-  it('takes the names, keeps the size of its template and carries its own title', async () => {
-    const template = new Uint8Array(readFileSync(`public${variant.templateUrl}`));
-    const own: Assets = { ...assets, template, name: variant.nameStyle, title: variant.pdfTitle };
-    const names = ['Іван Бойко', 'Олександра-Анастасія Костянтинопольська-Вишневецька Святославівна', 'José Núñez', 'Мар’яна Ґудзь'];
-    const bytes = await renderCertificates(own, names);
-    const doc = await PDFDocument.load(bytes);
-    const expected = (await PDFDocument.load(template)).getPage(0).getSize();
-    expect(doc.getPage(0).getSize()).toEqual(expected);
-    expect(doc.getTitle()).toBe(variant.pdfTitle);
-    const texts = await pageTexts(bytes);
-    names.forEach((n, i) => n.split(' ').forEach((part) => expect(texts[i]).toContain(part)));
   });
 });
 

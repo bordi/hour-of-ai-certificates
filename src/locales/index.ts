@@ -2,9 +2,9 @@ import { en } from './en';
 import { he } from './he';
 import { lt } from './lt';
 import { uk } from './uk';
-import type { Locale, TemplateVariant } from './types';
+import type { Locale } from './types';
 
-export type { CsvRules, Direction, FileNameStrategy, Locale, LocaleStatus, Messages, NameColor, NamePolicy, NameStyle, Plural, PrintTest, TemplateVariant } from './types';
+export type { CsvRules, Direction, FileNameStrategy, Locale, LocaleStatus, Messages, NameColor, NamePolicy, NameStyle, Plural } from './types';
 
 export const LOCALES = { uk, en, he, lt } satisfies Record<string, Locale>;
 
@@ -24,10 +24,3 @@ export function filterLocales(locales: readonly Locale[], includeDrafts: boolean
 /** The locales this build serves: what routing and language detection may pick from. */
 export const supportedLocales = (): Locale[] => filterLocales(Object.values(LOCALES), DRAFTS_ENABLED);
 
-/** The templates a print test may choose on this page: none in production, nor for a locale without a print test. */
-export function templateVariants(locale: Locale, includeDrafts: boolean): readonly TemplateVariant[] {
-  return includeDrafts && locale.printTest ? locale.printTest.variants : [];
-}
-
-/** The print-test templates this build offers for a locale. */
-export const offeredTemplateVariants = (locale: Locale): readonly TemplateVariant[] => templateVariants(locale, DRAFTS_ENABLED);

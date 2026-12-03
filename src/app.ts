@@ -8,7 +8,6 @@ import { Preview } from './preview';
 import { activeLocale, applyToDocument, isolate, t } from './i18n';
 import { createFontCoverage, splitByCoverage, type HasGlyph } from './glyphs';
 import { askToSkip } from './skip-dialog';
-import { offeredTemplateVariants, type TemplateVariant } from './locales';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const textarea = $<HTMLTextAreaElement>('names');
@@ -21,14 +20,6 @@ const printBtn = $<HTMLButtonElement>('print');
 const pager = $('pager');
 const pageLabel = $('page-label');
 const preview = new Preview($<HTMLCanvasElement>('preview-canvas'));
-const variantSelect = $<HTMLSelectElement>('template-variant');
-
-// Print test (dev and deploy previews only): which template certificates are made on. Empty in production.
-const variants = offeredTemplateVariants(activeLocale());
-let variant: TemplateVariant | undefined = variants[0];
-// Set while another template loads: creating certificates waits for it.
-let templateLoading = false;
-let templateSeq = 0;
 
 let assets: Assets | null = null;
 let hasGlyph: HasGlyph | null = null;
@@ -37,20 +28,6 @@ let generated: { names: string[]; combinedUrl: string } | null = null;
 let version = 0;
 // Bumped on every file selection, so only the latest import may fill the list.
 let importSeq = 0;
-
-const fetched = new Map<string, Promise<Uint8Array>>();
-function fetchBytes(url: string): Promise<Uint8Array> {
-  let bytes = fetched.get(url);
-  if (!bytes) {
-    bytes = fetch(url).then(async (res) => {
-      if (!res.ok) throw new Error(`${url}: ${res.status}`);
-      return new Uint8Array(await res.arrayBuffer());
-    });
-    bytes.catch(() => fetched.delete(url)); // a failed load may be tried again
-    fetched.set(url, bytes);
-  }
-  return bytes;
-}
 
 function setStatus(text: string, isError = false) {
   status.textContent = text;
@@ -104,7 +81,7 @@ fileInput.addEventListener('change', async () => {
 });
 
 generateBtn.addEventListener('click', async () => {
-  if (!assets || templateLoading) return;
+  if (!assets) return;
   const listed = parseNames(textarea.value, activeLocale().name);
   if (listed.length === 0) return setStatus(t('addAtLeastOneName'), true);
   if (listed.length > MAX_NAMES) return setStatus(t('tooManyNames', { max: MAX_NAMES }), true);
@@ -145,7 +122,7 @@ generateBtn.addEventListener('click', async () => {
     console.error(e);
     if (!stale()) setStatus(t('generateFailed'), true);
   } finally {
-    generateBtn.disabled = templateLoading;
+    generateBtn.disabled = false;
   }
 });
 
@@ -154,7 +131,6 @@ downloadBtn.addEventListener('click', async () => {
   const gen = generated;
   const { names } = gen;
   const { fileNameStrategy } = activeLocale();
-  const archiveFileName = variant?.archiveFileName ?? t('archiveFileName');
   const myVersion = version;
   const stale = () => myVersion !== version || generated !== gen;
   downloadBtn.disabled = true;
@@ -172,7 +148,7 @@ downloadBtn.addEventListener('click', async () => {
     const url = URL.createObjectURL(new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = archiveFileName;
+    a.download = t('archiveFileName');
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
     setStatus(t('archiveDownloaded'));
@@ -190,41 +166,6 @@ printBtn.addEventListener('click', () => {
   setStatus(t(win ? 'printOpened' : 'popupBlocked'), !win);
 });
 
-variantSelect.addEventListener('change', async () => {
-  const chosen = variants.find((v) => v.id === variantSelect.value);
-  const { printTest } = activeLocale();
-  if (!chosen || !printTest) return;
-  variant = chosen;
-  const mine = ++templateSeq;
-  // Certificates made on the other template are dropped, as after a list edit.
-  invalidate();
-  templateLoading = true;
-  generateBtn.disabled = true;
-  setStatus(t('loadingTemplate'));
-  try {
-    const template = await fetchBytes(chosen.templateUrl);
-    if (mine !== templateSeq || !assets) return;
-    assets = { ...assets, template, name: chosen.nameStyle, title: chosen.pdfTitle };
-    await preview.show(template);
-    if (mine !== templateSeq) return;
-    templateLoading = false;
-    generateBtn.disabled = false;
-    setStatus(printTest.changed);
-  } catch (e) {
-    console.error(e);
-    if (mine === templateSeq) setStatus(t('templateLoadFailed'), true);
-  }
-});
-
-function showTemplateSelector() {
-  const { printTest } = activeLocale();
-  if (!printTest || variants.length === 0) return;
-  $('template-variant-label').textContent = printTest.label;
-  variantSelect.replaceChildren(...variants.map((v) => new Option(v.label, v.id)));
-  variantSelect.value = variants[0].id;
-  $('print-test').hidden = false;
-}
-
 $('prev').addEventListener('click', () => preview.go(-1).then(updatePager));
 $('next').addEventListener('click', () => preview.go(1).then(updatePager));
 
@@ -233,22 +174,19 @@ async function init() {
   generateBtn.disabled = true;
   setStatus(t('loadingTemplate'));
   try {
-    const { fontUrl, dir } = activeLocale();
-    // The first print-test variant is the locale's own template, so this is what production does.
-    const templateUrl = variant?.templateUrl ?? activeLocale().templateUrl;
-    const [template, font] = await Promise.all([templateUrl, fontUrl].map(fetchBytes));
-    assets = {
-      template,
-      font,
-      dir,
-      name: variant?.nameStyle ?? activeLocale().nameStyle,
-      title: variant?.pdfTitle ?? t('pdfTitle'),
-    };
+    const { templateUrl, fontUrl } = activeLocale();
+    const [template, font] = await Promise.all(
+      [templateUrl, fontUrl].map(async (url) => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${url}: ${res.status}`);
+        return new Uint8Array(await res.arrayBuffer());
+      }),
+    );
+    assets = { template, font, dir: activeLocale().dir, name: activeLocale().nameStyle, title: t('pdfTitle') };
     hasGlyph = createFontCoverage(font);
     await preview.show(template);
     generateBtn.disabled = false;
     setStatus('');
-    showTemplateSelector();
   } catch (e) {
     console.error(e);
     setStatus(t('templateLoadFailed'), true);
