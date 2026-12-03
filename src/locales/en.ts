@@ -1,5 +1,5 @@
 import type { Locale } from './types';
-import { TEMPLATE_2025_NAME_STYLE } from './name-styles';
+import { NAME_STYLE_2026 } from './name-styles';
 
 export const en: Locale = {
   code: 'en',
@@ -15,8 +15,8 @@ export const en: Locale = {
   // The font draws ' itself; only the modifier letter ʼ is missing from it.
   name: { apostrophes: 'ʼ' },
   fileNameStrategy: 'keep',
-  // The 2025 Ukrainian template until the English one arrives.
-  nameStyle: TEMPLATE_2025_NAME_STYLE,
+  // The 2026 template, flattened from assets/figma/en-participants.pdf (scripts/flatten-template.ts); same layout as uk.
+  nameStyle: NAME_STYLE_2026,
   messages: {
     title: 'Hour of AI certificates',
     heading: 'Hour of AI certificates',

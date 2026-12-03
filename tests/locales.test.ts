@@ -156,7 +156,11 @@ describe('registered locales', () => {
 });
 
 /** Templates made from a Figma export in assets/figma/ by `npm run flatten-template -- <export> <template>`. */
-const FROM_FIGMA = [['uk-participants.pdf', LOCALES.uk.templateUrl]] as const;
+const FROM_FIGMA = [
+  ['uk-participants.pdf', LOCALES.uk.templateUrl],
+  ['en-participants.pdf', LOCALES.en.templateUrl],
+  ['lt-participants.pdf', LOCALES.lt.templateUrl],
+] as const;
 
 describe.each(FROM_FIGMA)('template from assets/figma/%s', (source, templateUrl) => {
   it(`is ${templateUrl}, flattened (run the script again after replacing the export)`, async () => {
@@ -165,8 +169,9 @@ describe.each(FROM_FIGMA)('template from assets/figma/%s', (source, templateUrl)
   });
 });
 
-describe('uk template', () => {
-  it('is the 2026 design: the name in its navy #06063A, RGB like the template', () => {
-    expect(LOCALES.uk.nameStyle.color).toEqual({ space: 'rgb', value: [0.023529, 0.023529, 0.227451] });
+describe.each([LOCALES.uk, LOCALES.en, LOCALES.lt])('$code template', (locale) => {
+  it('is the 2026 design, with one calibration for all of them: the name in its navy #06063A, RGB like the template', () => {
+    expect(locale.nameStyle).toBe(LOCALES.uk.nameStyle);
+    expect(locale.nameStyle.color).toEqual({ space: 'rgb', value: [0.023529, 0.023529, 0.227451] });
   });
 });

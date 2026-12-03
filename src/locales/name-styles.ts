@@ -1,12 +1,4 @@
-import { NAME_BOX } from '../layout';
 import type { NameStyle } from './types';
-
-/** The 2025 Ukrainian template: its name line and its blue. */
-export const TEMPLATE_2025_NAME_STYLE: NameStyle = {
-  box: NAME_BOX,
-  color: { space: 'rgb', value: [0.180392, 0.317647, 0.956863] },
-  emboldening: 0,
-};
 
 /**
  * The 2026 design from Figma (sRGB, 842 × 595), the same layout in every language. Measured on macOS renders: the name
