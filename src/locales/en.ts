@@ -5,7 +5,7 @@ import { NAME_STYLE_2026 } from './name-styles';
 export const en: Locale = {
   code: 'en',
   dir: 'ltr',
-  status: 'draft',
+  status: 'ready',
   templateUrl: '/locales/en/template.pdf',
   fontUrl: '/fonts/WixMadeforDisplay-Bold.ttf',
   logo: HOUR_OF_AI_LOGO,

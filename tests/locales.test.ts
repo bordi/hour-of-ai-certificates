@@ -171,8 +171,8 @@ describe('registered locales', () => {
     expect(Object.values(LOCALES).map((l) => l.dir)).toEqual(['ltr', 'ltr', 'rtl', 'ltr']);
   });
 
-  it('only uk is ready; en, he and lt are drafts until they are reviewed and have their final templates', () => {
-    expect(filterLocales(Object.values(LOCALES), false).map((l) => l.code)).toEqual(['uk']);
+  it('every language is ready, so production serves them all (decided 2026-12-07)', () => {
+    expect(filterLocales(Object.values(LOCALES), false).map((l) => l.code)).toEqual(['uk', 'en']);
     expect(filterLocales(Object.values(LOCALES), true).map((l) => l.code)).toEqual(['uk', 'en', 'he', 'lt']);
   });
 });
