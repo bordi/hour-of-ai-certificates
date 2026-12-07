@@ -7,7 +7,7 @@ import type { Locale } from './types';
 export const he: Locale = {
   code: 'he',
   dir: 'rtl',
-  status: 'draft',
+  status: 'ready',
   templateUrl: '/locales/he/template.pdf',
   // Wix Madefor Hebrew SemiBold (TrueType): Hebrew, Latin, Cyrillic.
   fontUrl: '/fonts/WMHTV8-SemiBold.ttf',
