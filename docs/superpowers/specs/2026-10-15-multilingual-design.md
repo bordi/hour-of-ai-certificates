@@ -141,6 +141,12 @@ Title 20/1.3 bold, Body 16/1.4, Label 14), radii and 52 px buttons are in `src/s
 - **Not taken from the design** (decided 2026-12-07): the certificate-type choice ("Сертифікат для учня"); a placeholder name on
   the blank preview (the clean template shows); the footer.
 - The design has no error state; errors use a red (`--error`) that reads on white.
+- **Preview drawn larger, then shrunk** (2026-12-07, `src/supersample.ts`). pdf.js drew the page straight at the canvas size;
+  the Hebrew template's image (2526 px) shrunk about 3.5 times turned its 2 px line under the name into a pale trace at 1×
+  pixel density, while the signature line stayed dark (which canvas pixels a line falls on decides it). The page is now drawn
+  off screen at four times the canvas width (at most 3072 px) and halved step by step with smoothing onto the canvas.
+  Measured in Chrome on `/he/` at 1×: the line under the name went from darkness 95 to 200 (the signature line 199). PDFs are
+  unchanged.
 
 ## Locale registry
 
@@ -176,6 +182,7 @@ src/locales/<lang>.ts         messages + locale config
 src/locales/brand.ts          the initiatives' logos (`logo` of a locale)
 src/locales/name-styles.ts    NAME_STYLE_2026, shared by the 2026 templates
 src/language-switch.ts        the language dropdown's options
+src/supersample.ts            sizes for drawing the preview larger and shrinking it
 src/i18n.ts                   t(), applyToDocument()
 src/detect-locale.ts          detectLocale()
 ```
@@ -234,7 +241,8 @@ The PDF side and the UI side are separate problems.
   The grid mirrors automatically.
 - The preview canvas always shows the PDF as-is: it is forced to `direction: ltr`. pdf.js draws text with `fillText`, which follows the
   canvas's CSS direction; on an rtl page every glyph of the name would be anchored at its right edge and the letters would overlap
-  (found while checking Task 8). Only the surroundings of the preview mirror.
+  (found while checking Task 8). Only the surroundings of the preview mirror. Since 2026-12-07 pdf.js draws on an off-screen
+  canvas that is not in the page (below), which takes `ltr`; checked in Chrome with Hebrew names on `/he/`.
 - Pager: "previous/next" arrows swap direction in RTL (use logical meaning, not fixed `◀ ▶`). The counter ("2/4") is forced left to right;
   otherwise the bidi algorithm shows it as "4/2".
 - User data inside status messages (the imported file name) is wrapped in Unicode FSI…PDI (`isolate()`), the plain-text form of `<bdi>`

@@ -81,7 +81,7 @@ src/layout.ts              name size and one/two-line wrapping
 src/bidi.ts                right-to-left names (Unicode bidi, run by run)
 src/glyphs.ts, skip-dialog.ts   names the font cannot draw, and the dialog about them
 src/filenames.ts, zip.ts   file names inside the .zip
-src/preview.ts             pdf.js preview
+src/preview.ts, supersample.ts   pdf.js preview, drawn larger and shrunk so thin lines keep their colour
 public/locales/<code>/     template.pdf and example.csv of each language (uk also template-organizers.pdf)
 assets/figma/              Figma exports the templates are flattened from
 scripts/flatten-template.ts   takes Figma's soft masks out of a template (see "Templates from Figma")

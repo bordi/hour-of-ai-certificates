@@ -43,7 +43,8 @@ On the **production** site (after a merge to `main`) every language opens: `/en/
 1. **Interface**: Hebrew text in Wix Madefor Hebrew (shapes like the template's, not Lucida Grande or another system font); headings
    and buttons heavier than body text; pager arrows mirrored; page counter reads `1/N`; the **CodeAI** logo at the
    right of the top bar, Wix at its left, both the same height.
-2. **Example**: download it, upload it, create certificates. The preview shows the names on the Hebrew template.
+2. **Example**: download it, upload it, create certificates. The preview shows the names on the Hebrew template; the line
+   under the name is as clear as the signature line below (not a pale trace).
 3. **`he-excel-windows-1255.csv`**: 5 names, header skipped — `נועה בן-דוד`, `ג'ורג' אבו-חצירא`, `יעל כהן`,
    `אלכסנדרה וולקובסקי-רוזנברג בן עמי` (long: shrinks or wraps to two lines), `מיכאל (מיקי) לוי 2` (brackets the right way
    round, the digit at the end).
