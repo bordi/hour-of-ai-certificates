@@ -255,6 +255,19 @@ Requested 2026-12-03: a separate URL where the user makes certificates for event
 - [x] Checked in Chrome on a production build: `/uk/organizers/` (texts, `noindex`, its template), `/UK/Organizers` → `/uk/organizers/`, `/uk/xyz/` → `/uk/`, `/en/organizers/` → `/uk/organizers/` (no `en` in production); a download is `sertyfikaty-orhanizatoriv.zip` with `01_Olena_Kovalenko.pdf`, `02_Mariana_Gudz.pdf`. In dev `/en/organizers/` → `/en/`. macOS render of an organiser's certificate.
 - [ ] On the deploy preview (user): the same, then a print from Chrome.
 
+### Task 18: The 2026 page design from Figma
+
+Requested 2026-12-07: the site design from Figma (frames 975:63035 and 975:63661) for every language. Spec: "UI design 2026".
+
+- [x] Decisions (user, 2026-12-07): no audience dropdown; the clean template on the blank preview; "back" returns to editing the
+  same list; CodeAI instead of Hour of AI on `/he/` (the user's PNG).
+- [x] Logos per locale (`logo`, `src/locales/brand.ts`), Wix and the arrow icon from Figma. Commit: `feat: brand logos of the 2026 design, per locale`
+- [x] "Back" and paper-format texts in every language. Commit: `feat: back and paper-format texts in every language`
+- [x] Markup, styles and the two steps. Commit: `feat: the 2026 page design from figma, in two steps`
+- [x] Checked in headless Chrome at 1280 × 845: `/uk/` (both steps against the frames), `/he/` (mirrored, CodeAI at the start),
+  `/lt/`, the skip dialog; "back" keeps the list and focuses it; the pager reads `2/2`.
+- [ ] On the deploy preview (user): `docs/manual-testing.md`, section 2 item 1 and section 3 item 4.
+
 ### Notes
 
 - **Netlify did not build new commits (2026-10-28).** The deploy preview stayed on `10812d1` although newer commits were pushed (an

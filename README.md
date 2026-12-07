@@ -84,6 +84,7 @@ src/preview.ts             pdf.js preview
 public/locales/<code>/     template.pdf and example.csv of each language (uk also template-organizers.pdf)
 assets/figma/              Figma exports the templates are flattened from
 scripts/flatten-template.ts   takes Figma's soft masks out of a template (see "Templates from Figma")
+public/brand/, public/icons/   logos of the brand bar (per locale: `logo`) and the arrow icon, from the Figma design
 public/fonts/              certificate fonts, the Hebrew UI font, and their licence
 tests/fixtures/            class lists for checking the site by hand
 docs/superpowers/          design specs and implementation plans
@@ -173,5 +174,4 @@ languages only on previews. Production never shows them.
   has a number (`Прізвище;Ім’я`, `Vardas;Pavardė`, `שם פרטי;שם משפחה`). A one-column list whose first name contains a header word
   and no number (`Клас Іван`, `Student Anna`) is still taken for a header; the page asks to check the list after importing.
 - The English, Hebrew and Lithuanian texts are a first draft and need a native speaker's review.
-- The UI is not final yet (the Figma design comes later); texts live in the locale files, so a new design only replaces
-  `index.html` and `src/styles.css`.
+- The page follows the 2026 Figma design on desktop; there is no separate mobile layout.

@@ -39,7 +39,8 @@ On the **production** site (after a merge to `main`) the draft languages must no
 ## 2. `/he/`
 
 1. **Interface**: Hebrew text in Wix Madefor Hebrew (shapes like the template's, not Lucida Grande or another system font); headings
-   and buttons heavier than body text; pager arrows mirrored; page counter reads `1 / N`.
+   and buttons heavier than body text; pager arrows mirrored; page counter reads `1/N`; the **CodeAI** logo at the
+   right of the top bar, Wix at its left, both the same height.
 2. **Example**: download it, upload it, create certificates. The preview shows the names on the Hebrew template.
 3. **`he-excel-windows-1255.csv`**: 5 names, header skipped — `נועה בן-דוד`, `ג'ורג' אבו-חצירא`, `יעל כהן`,
    `אלכסנדרה וולקובסקי-רוזנברג בן עמי` (long: shrinks or wraps to two lines), `מיכאל (מיקי) לוי 2` (brackets the right way
@@ -60,6 +61,9 @@ On the **production** site (after a merge to `main`) the draft languages must no
 2. **Zip**: `sertyfikaty.zip`; entries in Latin letters (KMU-2010), e.g. `01_Shevchenko_Taras.pdf`; PDFs open in Preview.
 3. **`uk-with-hebrew.txt`**: the skip dialog names `דני כהן` and its missing letters. "Back" or Escape returns to the list;
    "create for the rest (3)" gives 3 certificates and the status names the skipped one.
+4. **Page design** (as in Figma): Hour of AI logo left, Wix right; before creating only "Сформувати сертифікати"; after it
+   "Завантажити (.zip)", "Друкувати" and "← Назад", the green note above the file hint. "Назад" returns the same list, editable,
+   with download and print gone; editing the list after creating does the same. The counter under the preview reads `1/N`.
 
 ## 4. `/lt/`
 

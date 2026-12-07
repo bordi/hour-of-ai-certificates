@@ -118,6 +118,23 @@ activates it, so the app works unchanged.
   has it: in production `/en/organizers/` → `/uk/organizers/`.
 - No Netlify change: the catch-all rewrite already serves every path.
 
+## UI design 2026
+
+The page follows the Figma design of the site (file `0TP3AhIOIOeCd2BsbeNzyP`, page «Сертифікат», frames 975:63035 before
+creating and 975:63661 after), the same for every language and mirrored for `rtl`. Its colours, text styles (Heading 36/1.1,
+Title 20/1.3 bold, Body 16/1.4, Label 14), radii and 52 px buttons are in `src/styles.css`.
+
+- **Layout.** A brand bar (the initiative's logo at its start, Wix at its end), the heading and lead, then two cards: the
+  preview with its label, the pager (`1/N`) and the paper format ("A4 · Альбомна"), and the panel with the list.
+- **Two steps** (`data-step` on `#layout`). Before creating only "create" shows; after it, "download", "print" and "back", and
+  the privacy note moves above the file hint, as in the design. "Back" returns to the same list, editable, and drops the
+  certificates; any edit of the list does the same (decided 2026-12-07).
+- **Logos.** `logo` in the locale (`src/locales/brand.ts`): Hour of AI on `uk`, `en`, `lt`; **CodeAI** on `he` (the Israeli
+  initiative; the stakeholder's PNG, cropped and scaled to 3× its 21 px height). Wix on every page.
+- **Not taken from the design** (decided 2026-12-07): the "Сертифікат для учня" dropdown (the organisers' page stays reachable by
+  its link only); a placeholder name on the blank preview (the clean template shows); the footer.
+- The design has no error state; errors use a red (`--error`) that reads on white.
+
 ## Locale registry
 
 `src/locales/index.ts` is the single place that knows which languages exist. Each locale provides:
@@ -129,6 +146,7 @@ activates it, so the app works unchanged.
 | `templateUrl` | `/locales/<lang>/template.pdf` |
 | `fontUrl` | Font able to render this script (and Latin, for foreign names) |
 | `nameStyle` | `box` (name position/size range for this template), `color`, `emboldening` |
+| `logo` (optional) | The initiative's logo in the brand bar: file, alt text, size on the page |
 | `audiences` (optional) | Pages for other recipients by URL slug: template, name style, messages that differ |
 | `csv.headerWords`, `csv.fallbackEncoding` | Header detection: the first row is a header when every column with letters has a header word and no column has a number. Changed 2026-11-11: "any word of any column" dropped real first students (`תלמיד 1`, a surname such as "Клас"). A header that slips through stays visible and is easy to delete; a lost student is not noticed; legacy Excel encoding (`windows-1251` / `windows-1255` / `windows-1252` / `windows-1257`) |
 | `normalizeName` policy | Which characters are rewritten (see below) |
@@ -270,12 +288,10 @@ A4 landscape by its trim box.
 
 ## Out of scope
 
-Arabic (`ar`), a language switcher or dropdown, `/ua/` alias, per-language SEO/`hreflang`, language persistence beyond the URL, mobile layout, the final UI
-design, any server-side processing.
+Arabic (`ar`), a language switcher or dropdown, `/ua/` alias, per-language SEO/`hreflang`, language persistence beyond the URL, mobile layout, any server-side processing.
 
 ## Open items
 
 - The Lithuanian template shows `hourofai.com.ua` at the top (the English one has no address); kept for now (stakeholder,
   2026-12-03): a new export replaces it if that changes.
 - The Lithuanian name of the initiative, „DI valanda“, is a draft; the Lithuanian representative confirms it with the texts.
-- UI design (will replace markup and CSS only).
