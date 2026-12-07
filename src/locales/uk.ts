@@ -42,6 +42,7 @@ export const uk: Locale = {
     heading: 'Сертифікати «Година ШІ»',
     lead: 'Вставте список учнів — по одному імені в рядку — і отримайте іменні сертифікати для всього класу.',
     previewLabel: 'Попередній перегляд',
+    printFormat: 'A4 · Альбомна',
     prevLabel: 'Попередній',
     nextLabel: 'Наступний',
     namesLabel: 'Список учнів',
@@ -55,6 +56,7 @@ export const uk: Locale = {
     generate: 'Сформувати сертифікати',
     download: 'Завантажити (.zip)',
     print: 'Друкувати',
+    back: 'Назад',
 
     loadingTemplate: 'Завантаження шаблону…',
     templateLoadFailed: 'Не вдалося завантажити шаблон. Оновіть сторінку.',

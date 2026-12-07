@@ -28,6 +28,7 @@ export const lt: Locale = {
     heading: 'Sertifikatai „DI valanda“',
     lead: 'Įklijuokite mokinių sąrašą – po vieną vardą eilutėje – ir gaukite vardinius sertifikatus visai klasei.',
     previewLabel: 'Peržiūra',
+    printFormat: 'A4 · Gulsčias',
     prevLabel: 'Ankstesnis',
     nextLabel: 'Kitas',
     namesLabel: 'Mokinių sąrašas',
@@ -41,6 +42,7 @@ export const lt: Locale = {
     generate: 'Sukurti sertifikatus',
     download: 'Atsisiųsti (.zip)',
     print: 'Spausdinti',
+    back: 'Atgal',
 
     loadingTemplate: 'Įkeliamas šablonas…',
     templateLoadFailed: 'Nepavyko įkelti šablono. Perkraukite puslapį.',

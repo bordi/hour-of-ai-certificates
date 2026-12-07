@@ -17,6 +17,8 @@ export interface Messages {
   heading: string;
   lead: string;
   previewLabel: string;
+  /** Under the preview, opposite its label: the paper of the certificates. */
+  printFormat: string;
   prevLabel: string;
   nextLabel: string;
   namesLabel: string;
@@ -29,6 +31,8 @@ export interface Messages {
   generate: string;
   download: string;
   print: string;
+  /** Leaves the created certificates and goes back to editing the list. */
+  back: string;
 
   loadingTemplate: string;
   templateLoadFailed: string;

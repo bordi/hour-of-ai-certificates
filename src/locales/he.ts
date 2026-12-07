@@ -41,6 +41,7 @@ export const he: Locale = {
     heading: 'תעודות שעת הוויב קוד',
     lead: 'הדביקו את רשימת התלמידים והתלמידות, שם אחד בכל שורה, וקבלו תעודה אישית לכל אחד ואחת.',
     previewLabel: 'תצוגה מקדימה',
+    printFormat: 'A4 · לרוחב',
     prevLabel: 'הקודם',
     nextLabel: 'הבא',
     namesLabel: 'רשימת התלמידים והתלמידות',
@@ -54,6 +55,7 @@ export const he: Locale = {
     generate: 'יצירת תעודות',
     download: 'הורדה (.zip)',
     print: 'הדפסה',
+    back: 'חזרה',
 
     loadingTemplate: 'טוען את התבנית…',
     templateLoadFailed: 'לא ניתן היה לטעון את התבנית. רעננו את הדף.',

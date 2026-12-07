@@ -24,6 +24,7 @@ export const en: Locale = {
     heading: 'Hour of AI certificates',
     lead: 'Paste your class list, one name per line, to get a personal certificate for every student.',
     previewLabel: 'Preview',
+    printFormat: 'A4 · Landscape',
     prevLabel: 'Previous',
     nextLabel: 'Next',
     namesLabel: 'Student list',
@@ -37,6 +38,7 @@ export const en: Locale = {
     generate: 'Create certificates',
     download: 'Download (.zip)',
     print: 'Print',
+    back: 'Back',
 
     loadingTemplate: 'Loading the template…',
     templateLoadFailed: 'Could not load the template. Please reload the page.',
