@@ -8,7 +8,8 @@ Everything happens in the browser. Names are never sent anywhere, there is no ba
 
 ## Languages
 
-The language is chosen by the code in the URL: `/uk/`, `/en/`, `/he/`, `/lt/`. There is no language switcher.
+The language is chosen by the code in the URL (`/uk/`, `/en/`, `/he/`, `/lt/`) or by the dropdown of language codes in the page
+header, which opens that language's page (`src/language-switch.ts`).
 
 | Code | Language | Status |
 |---|---|---|
@@ -73,6 +74,7 @@ src/detect-locale.ts       URL code / browser languages → locale code
 src/i18n.ts                t(), plural forms (Intl.PluralRules), <html lang dir>
 src/locales/               one file per language + the registry; types in types.ts
 src/app.ts                 page logic: list, import, generate, download, print
+src/language-switch.ts     the language dropdown's options
 src/names.ts, csv.ts       reading the list (apostrophes, NFC, CSV encodings, header rows)
 src/certificate.ts         stamps names on the template with pdf-lib
 src/layout.ts              name size and one/two-line wrapping

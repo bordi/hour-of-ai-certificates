@@ -111,7 +111,7 @@ Branch: `feat/i18n`. Tasks 2–8 must leave `/uk/` fully working with green test
 
 ### Task 9: Draft locale gating
 
-There is no language switcher: the language is chosen only by the code in the URL.
+There is no language switcher: the language is chosen only by the code in the URL. (Changed 2026-12-07: a dropdown of the codes, Task 19.)
 
 **Files:** Modify `src/locales/index.ts`, `src/router.ts`, `netlify.toml`; tests `locales`, `router`, new `netlify-config`.
 
@@ -272,6 +272,19 @@ Requested 2026-12-07: the site design from Figma (frames 975:63035 and 975:63661
 - [x] Checked in headless Chrome at 1280 × 845: `/uk/` (both steps against the frames), `/he/` (mirrored, CodeAI at the start),
   `/lt/`, the skip dialog; "back" keeps the list and focuses it; the pager reads `2/2`.
 - [ ] On the deploy preview (user): `docs/manual-testing.md`, section 2 item 1 and section 3 item 4.
+
+### Task 19: Language dropdown
+
+Requested 2026-12-07: a dropdown above the list, opposite the heading (the design's Frame 5). Spec: "UI design 2026".
+
+- [x] Decisions (user, 2026-12-07): it lists only the language codes; choosing one opens that language's page with an empty
+  list; the organisers' page cannot be reached from it, only by its URL.
+- [x] `src/language-switch.ts` (the options, the page they open), the `languageLabel` text in every language, a native
+  `<select>` styled as the pill with the Figma chevron. Commit: `feat: switch the language from a dropdown in the header`
+- [x] Checked on a production build in Chrome at 1280 × 845: the pill is 52 px, level with the heading and with the panel's end,
+  the lead 54 px below the top; on `/he/` it sits on the left; options `UK EN HE LT` with the page's own selected (`UK` on
+  `/uk/organizers/`); switching from `/uk/organizers/` with a name typed in opens `/lt/` with an empty list, and Back returns.
+- [ ] On the deploy preview (user): `docs/manual-testing.md`, section 1.
 
 ### Notes
 

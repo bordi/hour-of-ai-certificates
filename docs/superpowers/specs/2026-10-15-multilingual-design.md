@@ -25,7 +25,7 @@ replaced, so logic must not depend on markup beyond element ids.
 | Languages later | `ar` — **not approved**, may be added in the future. Not implemented, not in the registry. |
 | URL scheme | `/<lang>/` on a single static page. A catch-all Netlify rewrite `/*` → `/index.html` (200) serves the page for every path; real files (assets, locales, fonts) still take precedence. The page reads the first path segment. |
 | Language detection | See below. Applies only when the URL has no supported language code. |
-| Language selection UI | None. No dropdown or switcher; the language is chosen only by the code in the URL. |
+| Language selection UI | The code in the URL; since 2026-12-07 also a dropdown of the language codes in the page header ("UI design 2026"). |
 | Draft languages | `en`, `he`, `lt` are reachable in dev and on Netlify deploy previews, not in production (see "Draft languages"). Netlify deploys `main` to the live site. |
 | Templates | One PDF per language, any size with A4-landscape proportions, measured by its TrimBox (a print file with bleed is larger; the preview shows each page in its own proportions, bleed included). **`he` has its final template** (2026-10-21, 1212.48 × 856.8 pt); `uk`, `en` and `lt` have the 2026 design from Figma (2026-12-03), flattened for print (see "Print defect of Figma templates"). See "Template calibration". |
 | Fonts | `uk`, `en`, `lt`: Wix Madefor Display Bold (it has every Lithuanian letter). `he`: Wix Madefor Hebrew SemiBold (`WMHTV8-SemiBold.ttf`, TrueType, SIL OFL, Hebrew + Latin + Cyrillic), no synthetic bold. Web UI: Wix Madefor Text (Google Fonts); Hebrew characters come from Wix Madefor Hebrew Regular and SemiBold (`WMHTV8-*.ttf`, `@font-face` limited to Hebrew by `unicode-range`, so other pages never load them; 700 falls back to 600). |
@@ -74,8 +74,8 @@ know the locales the flag allows.
 Release flow: pushing to `main` deploys production (only `ready` locales). Agreed 2026-11-11: merge after the translation review, with `he` flipped to `ready` in the same pull request; `lt` and `en` follow when their templates exist. Replaced 2026-12-07: all three are `ready` before the merge (plan, Task 13, "Release plan"). Later, a separate push puts the final PDFs in place,
 sets the locale's `nameStyle`, and flips a locale to `ready`. Deploy Previews are enabled for the Netlify site (confirmed by the stakeholder).
 
-**There is no language switcher.** The language is changed only by editing the code in the URL (`/uk/` → `/en/`). Reviewers get
-a deploy-preview link and change the code themselves.
+The language is changed by the code in the URL (`/uk/` → `/en/`) or, since 2026-12-07, by the dropdown in the header, which lists
+only the locales the build serves: on production no draft appears in it.
 
 ## Print test of templates (done 2026-12-03)
 
@@ -117,7 +117,7 @@ activates it, so the app works unchanged.
   page sets `<meta name="robots" content="noindex">`.
 - **URLs.** Case-insensitive and canonical with a slash (`/UK/Organizers` → `/uk/organizers/`). An unknown slug, or a locale
   without that audience (`/he/organizers/`), leads to the locale's page. An unsupported code keeps the slug if the detected locale
-  has it: in production `/en/organizers/` → `/uk/organizers/`.
+  has it (`/fr/organizers/` with a Ukrainian browser → `/uk/organizers/`); `/en/organizers/` → `/en/`, since `en` has no organisers' page.
 - No Netlify change: the catch-all rewrite already serves every path.
 
 ## UI design 2026
@@ -133,8 +133,13 @@ Title 20/1.3 bold, Body 16/1.4, Label 14), radii and 52 px buttons are in `src/s
   certificates; any edit of the list does the same (decided 2026-12-07).
 - **Logos.** `logo` in the locale (`src/locales/brand.ts`): Hour of AI on `uk`, `en`, `lt`; **CodeAI** on `he` (the Israeli
   initiative; the stakeholder's PNG, cropped and scaled to 3× its 21 px height). Wix on every page.
-- **Not taken from the design** (decided 2026-12-07): the "Сертифікат для учня" dropdown (the organisers' page stays reachable by
-  its link only); a placeholder name on the blank preview (the clean template shows); the footer.
+- **Language dropdown** (decided 2026-12-07): in the design's place for the "Сертифікат для учня" dropdown, at the end of the
+  heading's row (Frame 5: a 52 px outlined pill, Label 14, the chevron `public/icons/chevron-left.svg` turned down). It lists the
+  codes of the served languages in capitals (UK, EN, HE, LT), the page's own selected; choosing one opens `/<code>/`, a fresh
+  page with an empty list. A native `<select>` named "Мова" / "Language" / "שפה" / "Kalba" (`languageLabel`). The organisers'
+  page is never in it: it shows `UK` there and stays reachable by its URL only. Hidden when the build serves one language.
+- **Not taken from the design** (decided 2026-12-07): the certificate-type choice ("Сертифікат для учня"); a placeholder name on
+  the blank preview (the clean template shows); the footer.
 - The design has no error state; errors use a red (`--error`) that reads on white.
 
 ## Locale registry
@@ -290,7 +295,7 @@ A4 landscape by its trim box.
 
 ## Out of scope
 
-Arabic (`ar`), a language switcher or dropdown, `/ua/` alias, per-language SEO/`hreflang`, language persistence beyond the URL, mobile layout, any server-side processing.
+Arabic (`ar`), a choice of certificate type (student or organiser) in the page, `/ua/` alias, per-language SEO/`hreflang`, language persistence beyond the URL, mobile layout, any server-side processing.
 
 ## Open items
 

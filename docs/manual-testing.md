@@ -31,11 +31,12 @@ Each language also has its own example (`<preview>/locales/<code>/example.csv`, 
 | `<preview>/he/any/thing` | The Hebrew page, not a 404 |
 | `<preview>/uk/organizers/`, `/UK/Organizers` | The organisers' page (section 6); address `/uk/organizers/` |
 | `<preview>/uk/xyz/`, `<preview>/he/organizers/` | Address becomes `/uk/`, `/he/` |
+| The dropdown at the top right (top left on `/he/`) | `UK EN HE LT`, the page's language selected; another code opens that page, the list empty; on `/uk/organizers/` it shows `UK` and has no organisers' entry |
 | `<preview>/fonts/WMHTV8-SemiBold.ttf`, `<preview>/locales/he/template.pdf` | The file itself, not the page |
 
 On the **production** site (after a merge to `main`) every language opens: `/en/`, `/he/`, `/lt/` stay where they are, and `/` or
 `/fr/` in a browser of an unsupported language ends on `/en/`.
-`/uk/organizers/` opens there too (by its link only); `/en/organizers/` ends on `/uk/organizers/`.
+`/uk/organizers/` opens there too (by its link only); `/en/organizers/` ends on `/en/`.
 
 ## 2. `/he/`
 
