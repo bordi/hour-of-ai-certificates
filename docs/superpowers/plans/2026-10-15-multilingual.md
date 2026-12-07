@@ -145,7 +145,7 @@ There is no language switcher: the language is chosen only by the code in the UR
 - [x] Example CSVs: Latin names with diacritics for `en`; Hebrew names under a Hebrew header for `he`. The check for unsupported characters only looks at the names in the list when certificates are created, not at the example file, so with the current font (no Hebrew) uploading the Hebrew example and creating certificates shows the skip dialog until a Hebrew font is chosen (Task 13). `he` is a draft, so only previews show this.
 - [x] Both are `draft`: reachable in dev and on deploy previews, not in production. Tests: every plural form present, registry order and directions, only `uk` ready, example CSVs parse.
 - [x] Verified on the deploy preview by the user (2026-11-11), which also closes the check left open in Task 9: sections 1–5 of `docs/manual-testing.md` (routing, every language, examples and fixtures) pass. The one failure found, a first name lost as a header row, is fixed (see "Notes" at the end).
-- [ ] On the production site (`main`), after the merge: `/en/`, `/he/`, `/lt/` must still end on `/uk/`.
+- [ ] On the production site (`main`), after the merge: `/en/`, `/he/`, `/lt/` open (all `ready` since 2026-12-07, Task 13); `/fr/` ends on `/en/`.
 - [x] Commits: `feat: add english locale (draft)`, `feat: add hebrew locale (draft)`
 
 ### Task 12: README
@@ -192,11 +192,15 @@ Nothing blocks the merge any more: the functionality is verified on the deploy p
 - [x] What the English page is for (2026-11-11): a reference for colleagues, to check the translation and how the site works. It stays a draft. Its own template stays planned: the Ukrainian design will be translated into English for anyone who needs an English certificate.
 - [ ] **Zip check on Windows and macOS** (Hebrew, accented, Lithuanian and Ukrainian names; the archive names too): names correct in Explorer/Finder/Archive Utility.
 - [ ] Native-speaker review of the Hebrew, English and Lithuanian UI strings (Lithuanian: the Lithuanian representative, including the name „DI valanda“).
-- [ ] Flip `status` to `ready`. Commit per locale: `feat: enable <lang> locale`
+- [x] Flip `status` to `ready` (user, 2026-12-07: production gets everything implemented, the reviews and checks above are not waited for). Checked on a production build in Chrome: every language opens, `/iw/` → `/he/`, `/ru/` → `/uk/`, `/` and `/fr/` with a French browser → `/en/`, Lithuanian and Hebrew browsers → `/lt/`, `/he/`. Commits: `feat: enable english locale`, `feat: enable hebrew locale`, `feat: enable lithuanian locale`
 
 **After the merge**: the production check is in Task 11.
 
-**Release plan (agreed 2026-11-11)**
+**Release plan (agreed 2026-11-11; replaced 2026-12-07)**
+
+Replaced by the user on 2026-12-07: `en`, `he` and `lt` are `ready` before the merge, without waiting for the native-speaker
+review or the Windows zip check (both stay open above, as follow-ups on production). Item 4 below now applies. The original plan:
+
 1. Merge only after the native-speaker review of the translations. Until then the pull request stays a draft.
 2. `he` goes live together with the merge: after its review and the Windows zip check, a separate commit `feat: enable hebrew locale`
    flips it to `ready` before merging. Its template is final.
@@ -216,7 +220,7 @@ Requested 2026-11-11: Hour of AI in Lithuania, adapted from the Ukrainian page; 
 - [x] The zip archive is named in the page's language (`messages.archiveFileName`): `sertyfikaty.zip`, `certificates.zip`, `תעודות.zip`, `sertifikatai.zip`. Checked with a real download in Chrome on every locale; entries carry the UTF-8 flag (macOS's command-line `unzip` shows them garbled, Archive Utility does not).
 - [x] `tests/fixtures/`: class lists for checking the site by hand (Excel encodings `windows-1251`/`1255`/`1257`, UTF-8 with BOM, a Hebrew name on `uk`/`en`, 300 and 301 names); `tests/fixtures.test.ts` keeps each one true to what it promises.
 - [x] PDF title per language (`messages.pdfTitle`), the same for one certificate and for many, never a student's name: `Сертифікати — Година ШІ`, `Certificates — Hour of AI`, `תעודות — שעת הוויב קוד`, `Sertifikatai — DI valanda`. Read back with pdf.js for every locale. Commit: `feat: title the pdf in the language of the page`
-- [ ] Review of the texts by the Lithuanian representative; final template and calibration; zip check on Windows; then `ready` (Task 13).
+- [x] `ready` since 2026-12-07 (Task 13). Still open as follow-ups: review of the texts by the Lithuanian representative, zip check on Windows.
 - [x] Commits: `test: add class lists for checking the site by hand`, `feat: add lithuanian locale (draft)`, `feat: name the zip archive in the language of the page`
 
 ### Task 15: Print test of the 2026 Ukrainian templates
@@ -234,7 +238,7 @@ compared before one of them replaces the 2025 template. Spec: "Print test of tem
 - [x] **Print test (user).** It showed the print defect of Figma files (Task 16).
 - [x] **Decision (user, 2026-12-03): RGB.** The flattened RGB file is `public/locales/uk/template.pdf` with `NAME_STYLE_2026`; the CMYK file, the selector and `printTest` are removed; the archive and the PDF title are `sertyfikaty.zip` and `Сертифікати — Година ШІ` again. The colour space of the name, A4 by the trim box and the `/Contents` fix stay. Commit: `fix: print ukrainian certificates on the flattened 2026 rgb template`
 - [ ] The name line slopes by about 1 pt over its length in both files; the user checks it and fixes it in the PDF if needed (the calibration takes the highest end, so it holds).
-- [ ] After that: the website design from Figma (separate task; analysis delivered 2026-12-03; implementation only on the user's command).
+- [x] After that: the website design from Figma (done 2026-12-07, Task 18).
 
 ### Task 16: Print defect of Figma templates
 

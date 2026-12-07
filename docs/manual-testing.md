@@ -33,7 +33,8 @@ Each language also has its own example (`<preview>/locales/<code>/example.csv`, 
 | `<preview>/uk/xyz/`, `<preview>/he/organizers/` | Address becomes `/uk/`, `/he/` |
 | `<preview>/fonts/WMHTV8-SemiBold.ttf`, `<preview>/locales/he/template.pdf` | The file itself, not the page |
 
-On the **production** site (after a merge to `main`) the draft languages must not open: `/en/`, `/he/`, `/lt/` end on `/uk/`.
+On the **production** site (after a merge to `main`) every language opens: `/en/`, `/he/`, `/lt/` stay where they are, and `/` or
+`/fr/` in a browser of an unsupported language ends on `/en/`.
 `/uk/organizers/` opens there too (by its link only); `/en/organizers/` ends on `/uk/organizers/`.
 
 ## 2. `/he/`

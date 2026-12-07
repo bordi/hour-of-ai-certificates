@@ -13,14 +13,13 @@ The language is chosen by the code in the URL: `/uk/`, `/en/`, `/he/`, `/lt/`. T
 | Code | Language | Status |
 |---|---|---|
 | `uk` | Ukrainian | ready |
-| `en` | English (reference for colleagues: checks the translation and how the site works) | draft |
-| `he` | Hebrew (right to left) | draft |
-| `lt` | Lithuanian | draft |
+| `en` | English | ready |
+| `he` | Hebrew (right to left) | ready |
+| `lt` | Lithuanian | ready |
 | `ar` | Arabic | not approved; may be added later |
 
-**Draft** means not ready for the live site yet: the final template, its calibration, reviewed texts and the zip check are not
-all in place (`he`, `en` and `lt` have their final templates; their texts still need a review). Drafts are served by `npm run dev` and on
-Netlify deploy previews, never on the production site.
+All four are on the production site (since 2026-12-07). A new language starts as a **draft**: served by `npm run dev` and on
+Netlify deploy previews, never on the production site, until it is switched to `ready`.
 
 The Hebrew page is for the Israeli initiative [Hour of Vibe Code](https://hourofvibecode.co.il) ("שעת הוויב קוד"). The Lithuanian
 page is Hour of AI in Lithuania, adapted from the Ukrainian one.
@@ -29,7 +28,7 @@ page is Hour of AI in Lithuania, adapted from the Ukrainian one.
 
 1. A supported code in the URL, or an alias of one (`/ru/` → `uk`, `/iw/` → `he`). Codes are case-insensitive; `/uk` and `/UK/` become `/uk/`.
 2. Otherwise the first of the browser's languages that is supported (`ru` → `uk`).
-3. Otherwise English. While English is a draft, production falls back to Ukrainian.
+3. Otherwise English.
 
 Unknown codes such as `/fr/` take the same path as a missing code. The page is one `index.html`; Netlify rewrites every path
 to it, and the script does the redirecting.
@@ -173,5 +172,6 @@ languages only on previews. Production never shows them.
 - A file's first row is skipped as a header when every column with letters has one of the locale's header words and no column
   has a number (`Прізвище;Ім’я`, `Vardas;Pavardė`, `שם פרטי;שם משפחה`). A one-column list whose first name contains a header word
   and no number (`Клас Іван`, `Student Anna`) is still taken for a header; the page asks to check the list after importing.
-- The English, Hebrew and Lithuanian texts are a first draft and need a native speaker's review.
+- The English, Hebrew and Lithuanian texts went live without a native speaker's review (decided 2026-12-07); fixes go into
+  the locale files.
 - The page follows the 2026 Figma design on desktop; there is no separate mobile layout.

@@ -59,8 +59,10 @@ routing, rewrites, headers or redirects is verified on a Netlify deploy preview,
 
 ## Draft languages
 
-A locale has `status: 'ready' | 'draft'`. Until their texts are reviewed, `en`, `he` and `lt` are `draft` (since 2026-12-03 all
-three have their final templates). Draft locales work in `npm run dev` (so UI and RTL can be built
+A locale has `status: 'ready' | 'draft'`. **Since 2026-12-07 all four (`uk`, `en`, `he`, `lt`) are `ready`** (stakeholder: production
+gets everything implemented; the texts go live without the native-speaker review, fixes follow in the locale files). As a
+consequence, a visitor whose browser language is not supported lands on `/en/` instead of `/uk/`. The rest of this section
+describes the mechanism, which stays for any new language. Draft locales work in `npm run dev` (so UI and RTL can be built
 and tested) and on Netlify deploy previews, so reviewers can open them by editing the language code in the URL. They are **not** reachable on
 the production site: there `/en/` or `/he/` is treated like any unsupported code and goes through language detection. They
 become `ready` when their real template is placed and calibrated. `uk` is `ready`.
@@ -69,7 +71,7 @@ Mechanism: the build flag `VITE_ENABLE_DRAFT_LOCALES`. `npm run dev` enables it;
 `netlify.toml` (`true` for `deploy-preview` and `branch-deploy`, `false` for `production`). `detectLocale` and the router only
 know the locales the flag allows.
 
-Release flow: pushing to `main` deploys production (only `ready` locales). Agreed 2026-11-11: merge after the translation review, with `he` flipped to `ready` in the same pull request; `lt` and `en` follow when their templates exist (plan, Task 13, "Release plan"). Later, a separate push puts the final PDFs in place,
+Release flow: pushing to `main` deploys production (only `ready` locales). Agreed 2026-11-11: merge after the translation review, with `he` flipped to `ready` in the same pull request; `lt` and `en` follow when their templates exist. Replaced 2026-12-07: all three are `ready` before the merge (plan, Task 13, "Release plan"). Later, a separate push puts the final PDFs in place,
 sets the locale's `nameStyle`, and flips a locale to `ready`. Deploy Previews are enabled for the Netlify site (confirmed by the stakeholder).
 
 **There is no language switcher.** The language is changed only by editing the code in the URL (`/uk/` → `/en/`). Reviewers get
