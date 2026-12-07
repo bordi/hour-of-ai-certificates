@@ -1,32 +1,108 @@
+/* Wix Madefor Text has no Hebrew. Only Hebrew characters come from these files, so other pages never load them;
+   700 (headings) falls back to 600, the heaviest weight provided, not to a synthetic bold. */
+@font-face { font-family: 'Wix Madefor Hebrew'; src: url('/fonts/WMHTV8-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: 'Wix Madefor Hebrew'; src: url('/fonts/WMHTV8-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+/* The 2026 design from Figma ("Година ШІ — Сертифікати"): its colours and text styles. */
 :root {
-  --blue: #2e51f4;
-  --ink: #16181d;
-  --muted: #5d6270;
-  --line: #d9dce3;
-  --bg: #f5f6f9;
-  font-family: 'Wix Madefor Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ink: #06063a;
+  --muted: #596579;
+  --line: #d9e1e9;
+  --bg: #f1f5f9;
+  --panel: #fff;
+  --preview-bg: #e6edf3;
+  --field-bg: #f8fafc;
+  --note-bg: #ebfbf5;
+  --accent: #04fba3;
+  /* Not in the design, which has no error state: a red that reads on white. */
+  --error: #c62828;
+  font-family: 'Wix Madefor Text', 'Wix Madefor Hebrew', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
   color: var(--ink);
   background: var(--bg);
 }
 * { box-sizing: border-box; }
-body { margin: 0 auto; max-width: 1280px; padding: 24px 32px 120px; }
-h1 { margin: 0 0 4px; font-size: 28px; color: var(--blue); }
-.lead { margin: 0 0 24px; color: var(--muted); }
-.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
-.preview { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-#preview-canvas { display: block; width: 100%; height: auto; aspect-ratio: 842 / 595; border-radius: 4px; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
 [hidden] { display: none !important; }
-.pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 12px; }
-.pager button { min-width: 44px; }
-.input { display: flex; flex-direction: column; gap: 8px; }
-.input > label { font-weight: 600; }
-textarea { width: 100%; min-height: 360px; resize: vertical; padding: 12px; font: inherit; line-height: 1.5; border: 1px solid var(--line); border-radius: 8px; }
-.input-row { display: flex; justify-content: space-between; align-items: center; }
-.hint { margin: 0; font-size: 13px; color: var(--muted); }
-.hint a { color: var(--blue); }
-button, .file-button { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--blue); background: #fff; color: var(--blue); cursor: pointer; }
-button.primary { background: var(--blue); color: #fff; }
-button:disabled { opacity: 0.4; cursor: not-allowed; }
-.actions { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 16px; background: #fff; border-top: 1px solid var(--line); }
-#status { min-width: 240px; color: var(--muted); }
-#status.error { color: #c62828; }
+body { margin: 0 auto; max-width: 1280px; padding: 0 40px 40px; }
+
+/* Brand bar: 64 px, the initiative's logo at its start, Wix at its end, a divider below. */
+.brand-bar { display: flex; justify-content: space-between; align-items: center; height: 64px; border-bottom: 1px solid var(--line); }
+.brand-bar img { display: block; }
+.brand-wix { margin-inline-start: auto; }
+
+/* Heading 36/1.1, −0.5; Body 16/1.4 muted. The language dropdown sits at the end of the heading's row; the lead runs
+   under both, 54 px below the top as in the design. */
+.page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 24px; margin: 23px 0 33px; }
+h1 { margin: 0; font-size: 36px; font-weight: 400; line-height: 1.1; letter-spacing: -0.5px; }
+.lead { grid-column: 1 / -1; margin: 2px 0 0; color: var(--muted); }
+/* Tracking is drawn for Latin and Cyrillic; Hebrew letters would touch. */
+:root[lang='he'] h1 { letter-spacing: 0; }
+
+/* Language dropdown: a 52 px outlined pill, Label 14, the chevron 10 px from its end (the design's Frame 5). The native
+   select keeps the keyboard and screen readers; the chevron is drawn over it. */
+.language-switch { position: relative; }
+.language-switch select { appearance: none; height: 52px; padding-block: 0; padding-inline: 17px 61px; font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 100px; cursor: pointer; }
+.language-switch select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* The icon points left; turned to point down. */
+.language-switch .chevron { position: absolute; top: 14px; inset-inline-end: 10px; transform: rotate(-90deg) scaleY(-1); pointer-events: none; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 752fr) minmax(320px, 424fr); gap: 24px; align-items: start; }
+
+/* Preview: the page on a light blue card, then its label, the pager and the paper. */
+.preview { background: var(--preview-bg); border-radius: 20px; padding: 31px 25px 0; }
+/* pdf.js draws text with fillText, which follows the canvas's CSS direction; on an rtl page every glyph
+   would be anchored at its right edge and overlap. The certificate is always laid out left to right. */
+#preview-canvas { direction: ltr; display: block; width: 100%; height: auto; /* until the first page is drawn; then the page's own ratio */ aspect-ratio: 842 / 595; }
+.preview-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 24px; margin: 23px 0 33px; font-size: 14px; }
+.pager { display: flex; align-items: center; gap: 23px; }
+.icon-button { display: flex; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.icon-button:disabled { opacity: 0.4; cursor: default; }
+.arrow { display: block; }
+.arrow-next { transform: scaleX(-1); }
+/* Arrows are drawn for left-to-right; in rtl the previous page lies on the right, so mirror them. */
+:root[dir='rtl'] .arrow { transform: scaleX(-1); }
+:root[dir='rtl'] .arrow-next { transform: none; }
+
+/* Panel: Title 20/1.3 bold, the list, the file link, the notes and the buttons. */
+.panel { display: flex; flex-direction: column; gap: 16px; background: var(--panel); border-radius: 20px; padding: 24px; }
+.panel-title { font-size: 20px; font-weight: 700; line-height: 1.3; }
+textarea { width: 100%; height: 176px; resize: vertical; padding: 15px; font: inherit; color: var(--ink); background: var(--field-bg); border: 1px solid var(--line); border-radius: 12px; }
+textarea::placeholder { color: var(--muted); }
+.input-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; }
+.file-link { text-decoration: underline; cursor: pointer; }
+#count { color: var(--muted); }
+.hint { margin: 0; font-size: 14px; color: var(--muted); }
+.hint a { color: var(--ink); }
+.privacy { margin: 0; padding: 14px; font-size: 14px; background: var(--note-bg); border-radius: 12px; }
+/* After creating, the design puts the privacy note above the file hint. */
+.layout[data-step='done'] .privacy { order: 1; }
+.layout[data-step='done'] .hint { order: 2; margin-top: 12px; }
+.layout[data-step='done'] .actions, .layout[data-step='done'] #status { order: 3; }
+.layout[data-step='done'] .back-link { order: 4; }
+
+/* Buttons: 52 px pills, Body 16 regular; the main one green, the other outlined. */
+button { font: inherit; color: var(--ink); cursor: pointer; }
+.primary, .secondary { min-height: 52px; padding: 0 28px; border-radius: 26px; }
+.primary { background: var(--accent); border: 1px solid var(--accent); }
+.secondary { background: transparent; border: 1px solid var(--ink); }
+.primary:disabled, .secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+button:focus-visible, .file-link:focus-within, a:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.actions { display: flex; gap: 14px; margin-top: 4px; }
+#generate { flex: 1; }
+#download { flex: 1; }
+#print { min-width: 148px; }
+/* Before creating: only "create"; after: download, print and back. */
+.layout[data-step='edit'] #download, .layout[data-step='edit'] #print, .layout[data-step='edit'] .back-link { display: none; }
+.layout[data-step='done'] #generate { display: none; }
+.back-link { display: inline-flex; align-self: flex-start; align-items: center; gap: 10px; padding: 0; border: 0; background: none; font-size: 14px; }
+#status { margin: 0; font-size: 14px; color: var(--muted); }
+#status:empty { display: none; }
+#status.error { color: var(--error); }
+
+dialog { width: min(560px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 20px; color: var(--ink); }
+dialog::backdrop { background: rgb(6 6 58 / 0.4); }
+dialog h2 { margin: 0 0 12px; font-size: 20px; font-weight: 700; line-height: 1.3; }
+dialog p { color: var(--muted); }
+#skip-list { max-height: 40vh; overflow: auto; margin: 12px 0; padding-inline-start: 20px; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px; margin-top: 20px; }
+.dialog-actions button { padding-inline: 20px; white-space: nowrap; }
