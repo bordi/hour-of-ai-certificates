@@ -10,6 +10,8 @@
 
 Branch: `feat/i18n`. Tasks 2–8 must leave `/uk/` fully working with green tests, so they can merge as one PR before any new language exists.
 
+**Status (2026-12-07):** Tasks 1–19 are implemented; every language is `ready`. What is still open is marked `[ ]` below: checks on the deploy preview and on production by the user, and the follow-ups listed in the spec's "Open items".
+
 ---
 
 ## File map
@@ -158,7 +160,7 @@ There is no language switcher: the language is chosen only by the code in the UR
 
 ### Task 13: Place final templates, choose fonts, calibrate, go live
 
-Partly blocked: the final designs exist only for `he` so far.
+Final templates for every language since 2026-12-03 (`he` since 2026-10-21); every language `ready` since 2026-12-07.
 
 **Hebrew (done 2026-10-21)**
 - [x] Final `he` template (1212.48 × 856.8 pt, A4 proportions) and font `WMHT-V7-Regular.otf` (Wix Madefor Hebrew, SIL OFL; the existing `public/fonts/OFL.txt` is the same project's licence) committed as provided.
@@ -181,7 +183,7 @@ Partly blocked: the final designs exist only for `he` so far.
 - [x] `tests/fixtures/he-300-names.txt` on `/he/` keeps its first name `נועה כהן` (header-row fix). Verified by the user, 2026-11-11.
 - [x] `tests/fixtures/he-niqqud.txt` on `/he/`: the marks sit on their letters in macOS Preview. Verified by the user, 2026-11-11.
 
-Nothing blocks the merge any more: the functionality is verified on the deploy preview of `8a2df0b`. What is left is the review of the texts by native speakers, which only decides when a draft locale becomes `ready`.
+Nothing blocks the merge any more: the functionality is verified on the deploy preview of `8a2df0b`. The items below were meant to decide when a draft became `ready`; since 2026-12-07 every language is `ready` and the open ones are follow-ups on production (spec, "Open items").
 
 **Not blocking the merge** (needed before a locale becomes `ready`)
 - [x] Final `uk` (redesign), `en` and `lt` templates at `public/locales/<lang>/template.pdf` (2026-12-03, from Figma, flattened: Task 16), one calibration `NAME_STYLE_2026`, Wix Madefor Display Bold. The 2025 template stays only in `assets/template-2025.pdf`.

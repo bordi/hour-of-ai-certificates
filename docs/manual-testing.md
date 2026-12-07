@@ -1,7 +1,7 @@
 # Manual testing
 
 What to check by hand before a change goes live, and how. Unit tests (`npm test`) cover the pure modules; this list covers what only
-a real browser, a real deploy and a real PDF viewer show. Run it on a **Netlify deploy preview** (it has the draft languages and the
+a real browser, a real deploy and a real PDF viewer show. Run it on a **Netlify deploy preview** (it has any draft languages and the
 real hosting); `vite dev` and `vite preview` serve every path themselves and hide routing and header problems.
 
 `<preview>` below is the deploy preview's address. The lists to upload are in [`tests/fixtures/`](../tests/fixtures/);
@@ -49,7 +49,8 @@ On the **production** site (after a merge to `main`) every language opens: `/en/
    round, the digit at the end).
 4. **`he-utf8-bom.csv`**: 5 names, no skip dialog — `דני כהן`, `שרה לוי`, `José Núñez`, `Мар’яна Ґудзь`, `Ivan דני`.
 5. **Download (.zip)**: the archive is `תעודות.zip`; entries keep their letters (`01_נועה_בן_דוד.pdf`). Open several PDFs in **macOS
-   Preview** (not only the browser): the name in SemiBold, in the template's blue, no boxes, no `!"#$%`.
+   Preview** (not only the browser): the name in SemiBold, in the template's blue, no boxes, no `!"#$%`. The thin black frame
+   along the edges belongs to the Hebrew template (kept on purpose), not to the generator.
 6. **Print**: a new tab with one PDF of all pages. If the browser blocks it, a message asks to allow pop-ups.
 7. **Edit after creating**: a message says the list changed; download and print stay off until certificates are created again.
 8. **Niqqud**: `he-niqqud.txt`; in macOS Preview every vowel point sits under or over its own letter, the dot of `ש` on its

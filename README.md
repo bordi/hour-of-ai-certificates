@@ -49,7 +49,7 @@ Node 24 (the version Netlify builds with).
 
 ```bash
 npm install
-npm run dev       # dev server; draft languages included
+npm run dev       # dev server; draft languages included (none at the moment)
 npm test          # unit tests (vitest)
 npm run build     # type check + production build into dist/
 npm run preview   # serve dist/ locally; behaves like production (no drafts)
@@ -164,6 +164,8 @@ languages only on previews. Production never shows them.
 
 ## Known limits
 
+- The Hebrew template is one image (JPEG, 2526 × 1785 px) with a thin black frame along its edges, part of the design as
+  supplied and kept on purpose; the 2026 templates of the other languages are vector files from Figma.
 - `uk`, `en` and `lt` print with Wix Madefor Display Bold, which has **no Hebrew**; there a Hebrew name is listed in a dialog that
   offers to create certificates for the rest. This is intended: Israel has its own initiative and page (`/he/`). `he` prints with Wix Madefor Hebrew SemiBold, which covers Hebrew, Latin and Cyrillic.
 - Names with **niqqud** or other combining marks are drawn glyph by glyph, so the marks sit where the font puts them; in the PDF's

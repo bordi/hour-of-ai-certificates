@@ -12,26 +12,26 @@ events where students write code in plain language with AI. Its site speaks in t
 
 ## Goal
 
-The same generator, served per language under its own URL (`/uk/`, `/en/`, `/he/`). Each language has its own UI strings,
-its own certificate template (PDF), its own font, and its own list-import rules. The UI design is **not final** and will be
-replaced, so logic must not depend on markup beyond element ids.
+The same generator, served per language under its own URL (`/uk/`, `/en/`, `/he/`, `/lt/`). Each language has its own UI strings,
+its own certificate template (PDF), its own font, and its own list-import rules. The page follows the 2026 design from Figma
+(since 2026-12-07, "UI design 2026"); logic still depends on markup only through element ids and `data-*` attributes.
 
 ## Decisions (agreed with stakeholder, 2026-10-15)
 
 | Topic | Decision |
 |---|---|
 | Language codes | ISO 639-1: `uk`, `en`, `he`, `lt`. No `/ua/` alias. |
-| Languages now | `uk`, `en`, `he`; `lt` added 2026-11-11. `en` is a reference page: colleagues use it to check the translation and how the site works (decided 2026-11-11); it stays a draft (Hour of AI in Lithuania, adapted from the Ukrainian page; the Lithuanian representative reviews the texts). |
+| Languages now | `uk`, `en`, `he`, `lt` (`lt` added 2026-11-11: Hour of AI in Lithuania, adapted from the Ukrainian page). All four are `ready` and on production since 2026-12-07. `en` began as a reference page for colleagues (2026-11-11) and is now a page like the others. |
 | Languages later | `ar` — **not approved**, may be added in the future. Not implemented, not in the registry. |
 | URL scheme | `/<lang>/` on a single static page. A catch-all Netlify rewrite `/*` → `/index.html` (200) serves the page for every path; real files (assets, locales, fonts) still take precedence. The page reads the first path segment. |
 | Language detection | See below. Applies only when the URL has no supported language code. |
 | Language selection UI | The code in the URL; since 2026-12-07 also a dropdown of the language codes in the page header ("UI design 2026"). |
-| Draft languages | `en`, `he`, `lt` are reachable in dev and on Netlify deploy previews, not in production (see "Draft languages"). Netlify deploys `main` to the live site. |
-| Templates | One PDF per language, any size with A4-landscape proportions, measured by its TrimBox (a print file with bleed is larger; the preview shows each page in its own proportions, bleed included). **`he` has its final template** (2026-10-21, 1212.48 × 856.8 pt); `uk`, `en` and `lt` have the 2026 design from Figma (2026-12-03), flattened for print (see "Print defect of Figma templates"). See "Template calibration". |
+| Draft languages | A new language starts as a draft: reachable in dev and on Netlify deploy previews, not in production (see "Draft languages"). None is a draft now. Netlify deploys `main` to the live site. |
+| Templates | One PDF per language, any size with A4-landscape proportions, measured by its TrimBox (a print file with bleed is larger; the preview shows each page in its own proportions, bleed included). **`he` has its final template** (2026-10-21, 1212.48 × 856.8 pt): one JPEG image (2526 × 1785 px) over the page, with a 3 px black frame along its edges (about 0.35 mm on A4) that is part of the design as supplied; kept (stakeholder, 2026-12-07). `uk`, `en` and `lt` have the 2026 design from Figma (2026-12-03), vector, flattened for print (see "Print defect of Figma templates"). See "Template calibration". |
 | Fonts | `uk`, `en`, `lt`: Wix Madefor Display Bold (it has every Lithuanian letter). `he`: Wix Madefor Hebrew SemiBold (`WMHTV8-SemiBold.ttf`, TrueType, SIL OFL, Hebrew + Latin + Cyrillic), no synthetic bold. Web UI: Wix Madefor Text (Google Fonts); Hebrew characters come from Wix Madefor Hebrew Regular and SemiBold (`WMHTV8-*.ttf`, `@font-face` limited to Hebrew by `unicode-range`, so other pages never load them; 700 falls back to 600). |
 | Hebrew names on `uk`/`en`/`lt` | Not printed, by decision (2026-10-21): their font has no Hebrew, and Israel has its own initiative and page (`/he/`). The skip dialog names them; no fallback font. |
 | Name style | Per locale: position and size range (`box`), colour (the template's own text colour, in its colour space: sRGB, or CMYK on a CMYK print file) and synthetic-bold strength, all in the template's own points. |
-| Print test of the 2026 `uk` templates | Decided 2026-12-02. A selector "Шаблон (тест друку)" on `/uk/` in draft-enabled builds only (see "Print test of templates"). The user chooses between RGB and CMYK after printing. |
+| Print test of the 2026 `uk` templates | Done 2026-12-03: **RGB** chosen; the test's selector and the CMYK file are removed (see "Print test of templates"). |
 | Name on certificate | Printed exactly as entered (no reordering, no case changes). Locale-specific normalisation only where the font cannot render the character. Letters with diacritics (`é`, `ñ`, `ü`, `ø`, `ł`, …) are never stripped or replaced. |
 | Zip entry names | Option B: keep the student's name with its original letters (including diacritics and Hebrew), with a leading number. Correct names matter more than ASCII-only. Must be verified on Windows and macOS. The archive itself is named in the page's language (`messages.archiveFileName`). |
 | PDF title | Per language, the same for every file and never a student's name (decided 2026-11-11): `Сертифікати — Година ШІ`, `Certificates — Hour of AI`, `תעודות — שעת הוויב קוד`, `Sertifikatai — DI valanda` (`messages.pdfTitle`). Before, every language had the Ukrainian title, and a single certificate was titled with the name. |
@@ -44,7 +44,7 @@ replaced, so logic must not depend on markup beyond element ids.
 2. Otherwise walk `navigator.languages` in order and take the **first** entry that resolves:
    - base subtag `ru` → `uk`;
    - legacy `iw` → `he`;
-   - base subtag supported (`uk`, `en`, `he`) → that language.
+   - base subtag supported (`uk`, `en`, `he`, `lt`) → that language.
 3. Nothing resolved → `en`.
 4. Redirect with `location.replace('/<lang>/')` (no history entry). `/he` → `/he/`.
 
@@ -170,8 +170,12 @@ public/locales/uk/template-organizers.pdf
 assets/figma/<lang>-participants.pdf, uk-organizers.pdf   Figma exports the templates are flattened from
 scripts/flatten-template.ts   removes Figma's soft masks and transparency groups
 public/fonts/<font files + licences>
+public/brand/, public/icons/  logos of the brand bar, the arrow and chevron icons (from the Figma design)
 src/locales/index.ts          registry, lookup
 src/locales/<lang>.ts         messages + locale config
+src/locales/brand.ts          the initiatives' logos (`logo` of a locale)
+src/locales/name-styles.ts    NAME_STYLE_2026, shared by the 2026 templates
+src/language-switch.ts        the language dropdown's options
 src/i18n.ts                   t(), applyToDocument()
 src/detect-locale.ts          detectLocale()
 ```
@@ -196,7 +200,7 @@ The PDF side and the UI side are separate problems.
 - Wrapping to two lines and the font-size fit work on the logical text (glyph widths do not depend on order), so the first logical words
   go on the top line whatever the direction; each line is then drawn run by run.
 - Name order is never swapped ("as entered").
-- The font must contain Hebrew **and** Latin (and `׳`, `״`, `’`). `WixMadeforDisplay-Bold.ttf` (uk, en) has no Hebrew at all.
+- The font must contain Hebrew **and** Latin (and `׳`, `״`, `’`). `WixMadeforDisplay-Bold.ttf` (uk, en, lt) has no Hebrew at all.
   `WMHTV8-SemiBold.ttf` (he) has Hebrew letters, niqqud, `׳ ״ ־`, Latin with diacritics, Cyrillic, digits, `'` and `’` (not `ʼ`,
   which the `he` name policy rewrites to `’`); it is checked by a test that every name of the locale's example list can be drawn.
 - **Use TrueType (.ttf) fonts.** pdf-lib's subset of a CFF font (.otf) prints the wrong glyphs (`!"#$%…`) in macOS Preview, while
@@ -223,7 +227,7 @@ The PDF side and the UI side are separate problems.
 - Header words: `שם`, `שם פרטי`, `שם משפחה`, `תלמיד`, `תלמידים`, `כיתה`.
 - Apostrophe normalisation (`'` → `’`) exists because the Ukrainian font lacks `ʼ`. It must not run blindly on Hebrew:
   `ג'ורג'` is legitimate. Rule: rewrite a character only if the locale's font cannot render it. `uk` keeps its v1 behaviour
-  (all apostrophe variants → `’`); `en` and `he` do not touch `'` (`O'Brien` stays as typed), only `ʼ`, which the font lacks.
+  (all apostrophe variants → `’`); `en`, `he` and `lt` do not touch `'` (`O'Brien` stays as typed), only `ʼ`, which the font lacks.
 
 **UI**
 - `<html lang="he" dir="rtl">`; layout moves to logical CSS properties (`margin-inline`, `text-align: start`, `inset-inline`).
@@ -231,8 +235,8 @@ The PDF side and the UI side are separate problems.
 - The preview canvas always shows the PDF as-is: it is forced to `direction: ltr`. pdf.js draws text with `fillText`, which follows the
   canvas's CSS direction; on an rtl page every glyph of the name would be anchored at its right edge and the letters would overlap
   (found while checking Task 8). Only the surroundings of the preview mirror.
-- Pager: "previous/next" arrows swap direction in RTL (use logical meaning, not fixed `◀ ▶`). The counter ("2 / 4") is forced left to right;
-  otherwise the bidi algorithm shows it as "4 / 2".
+- Pager: "previous/next" arrows swap direction in RTL (use logical meaning, not fixed `◀ ▶`). The counter ("2/4") is forced left to right;
+  otherwise the bidi algorithm shows it as "4/2".
 - User data inside status messages (the imported file name) is wrapped in Unicode FSI…PDI (`isolate()`), the plain-text form of `<bdi>`
   (status text is set with `textContent`, so markup is not an option), so Latin/Hebrew runs do not scramble the sentence.
 - Counters and plurals use the Hebrew categories from `Intl.PluralRules`.
@@ -263,8 +267,9 @@ rather than turned into `_`, so `O'Brien` becomes `OBrien` in every language (as
 - empty result → `student`.
 
 Compatibility: JSZip sets the zip UTF-8 flag for non-ASCII names. Windows 10+ Explorer and macOS Archive Utility read it; older
-tools may not. **Manual check on Windows and macOS is mandatory before `he` becomes `ready`.** If a platform garbles names, fall
-back to Unicode-path extra fields or to numbered ASCII for that platform.
+tools may not. The manual check on Windows and macOS was meant to come before `he` became `ready`; `he` went live without it (stakeholder,
+2026-12-07), so it is an open item. If a platform garbles names, fall back to Unicode-path extra fields or to numbered ASCII for
+that platform.
 
 ## Template calibration
 
@@ -299,4 +304,11 @@ Arabic (`ar`), a choice of certificate type (student or organiser) in the page, 
 
 ## Open items
 
-- The Lithuanian name of the initiative, „DI valanda“, is a draft; the Lithuanian representative confirms it with the texts.
+All four languages went live on 2026-12-07 without waiting for the items below (stakeholder); they are follow-ups on production.
+
+- Native-speaker review of the English, Hebrew and Lithuanian texts; the Lithuanian name of the initiative, „DI valanda“, is
+  confirmed by the Lithuanian representative with them.
+- Zip check on Windows (Explorer) and macOS (Archive Utility): Hebrew, Lithuanian, accented and Ukrainian entry names.
+- A Hebrew PDF in Acrobat and on a printer.
+- The name line of the 2026 templates slopes by about 1 pt; the stakeholder fixes it in the PDF if needed (the calibration
+  takes the higher end, so names stay clear of it).
