@@ -21,4 +21,20 @@ describe('styles.css', () => {
     const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
     expect(root).toMatch(/font-family:\s*'Wix Madefor Text',\s*'Wix Madefor Hebrew',/);
   });
+
+  it('uses the colours of the Figma design', () => {
+    const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
+    for (const [name, value] of Object.entries({ ink: '#06063a', muted: '#596579', line: '#d9e1e9', bg: '#f1f5f9', accent: '#04fba3', 'note-bg': '#ebfbf5', 'preview-bg': '#e6edf3', 'field-bg': '#f8fafc' })) {
+      expect(root, name).toMatch(new RegExp(`--${name}:\\s*${value};`));
+    }
+  });
+
+  it('shows "create" only before certificates exist, and download, print and back only after', () => {
+    expect(css).toMatch(/\.layout\[data-step='edit'\] #download, \.layout\[data-step='edit'\] #print, \.layout\[data-step='edit'\] \.back-link \{ display: none; \}/);
+    expect(css).toMatch(/\.layout\[data-step='done'\] #generate \{ display: none; \}/);
+  });
+
+  it('mirrors the arrows on right-to-left pages', () => {
+    expect(css).toMatch(/:root\[dir='rtl'\] \.arrow \{ transform: scaleX\(-1\); \}/);
+  });
 });

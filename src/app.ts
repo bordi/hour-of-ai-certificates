@@ -17,6 +17,7 @@ const status = $('status');
 const generateBtn = $<HTMLButtonElement>('generate');
 const downloadBtn = $<HTMLButtonElement>('download');
 const printBtn = $<HTMLButtonElement>('print');
+const layout = $('layout');
 const pager = $('pager');
 const pageLabel = $('page-label');
 const preview = new Preview($<HTMLCanvasElement>('preview-canvas'));
@@ -34,21 +35,24 @@ function setStatus(text: string, isError = false) {
   status.classList.toggle('error', isError);
 }
 
-function updatePager() {
+/** The step the page shows: "edit" (the list and "create") until certificates exist, then "done" (download, print, back). */
+function updateView() {
+  layout.dataset.step = generated ? 'done' : 'edit';
   pager.hidden = !generated;
-  pageLabel.textContent = `${preview.page} / ${preview.pageCount}`;
+  pageLabel.textContent = `${preview.page}/${preview.pageCount}`;
 }
 
-function invalidate() {
+/** Drops the created certificates and goes back to editing; `status` says why (empty when the teacher chose to). */
+function invalidate(status = t('listChanged')) {
   version++;
   if (!generated) return;
   URL.revokeObjectURL(generated.combinedUrl);
   generated = null;
   downloadBtn.disabled = true;
   printBtn.disabled = true;
-  updatePager();
+  updateView();
   if (assets) void preview.show(assets.template);
-  setStatus(t('listChanged'));
+  setStatus(status);
 }
 
 function updateCount() {
@@ -115,7 +119,9 @@ generateBtn.addEventListener('click', async () => {
     url = null;
     downloadBtn.disabled = false;
     printBtn.disabled = false;
-    updatePager();
+    updateView();
+    // "Create" is hidden now: keep the keyboard on the next thing to do.
+    downloadBtn.focus();
     setStatus(skipped.length > 0 ? t('generatedSkipped', { count: names.length, skipped: skipped.length }) : t('generated', { count: names.length }));
   } catch (e) {
     if (url) URL.revokeObjectURL(url);
@@ -166,8 +172,13 @@ printBtn.addEventListener('click', () => {
   setStatus(t(win ? 'printOpened' : 'popupBlocked'), !win);
 });
 
-$('prev').addEventListener('click', () => preview.go(-1).then(updatePager));
-$('next').addEventListener('click', () => preview.go(1).then(updatePager));
+$('back').addEventListener('click', () => {
+  invalidate('');
+  textarea.focus();
+});
+
+$('prev').addEventListener('click', () => preview.go(-1).then(updateView));
+$('next').addEventListener('click', () => preview.go(1).then(updateView));
 
 async function init() {
   applyToDocument();

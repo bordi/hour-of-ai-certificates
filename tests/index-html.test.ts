@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { LOCALES } from '../src/locales';
 
@@ -17,8 +17,24 @@ describe('index.html', () => {
     expect(html).toMatch(/<textarea[^>]*id="names"[^>]*dir="auto"/);
   });
 
-  it('keeps the pager arrows out of the accessible name, so they can be mirrored', () => {
-    expect(html.match(/<span class="arrow" aria-hidden="true">/g)).toHaveLength(2);
+  it('keeps the arrows (pager, back) out of the accessible name: pictures with an empty alt, mirrored by CSS', () => {
+    const arrows = [...html.matchAll(/<img class="arrow[^"]*" src="([^"]+)"[^>]*alt=""/g)].map((m) => m[1]);
+    expect(arrows).toHaveLength(3);
+    for (const src of arrows) expect(existsSync(`public${src}`), src).toBe(true);
+  });
+
+  it('has the brand bar of the design: the locale\'s logo (filled in by i18n) and Wix\'s, from files that exist', () => {
+    const bar = html.match(/<div class="brand-bar">[\s\S]*?<\/div>/)?.[0] ?? '';
+    expect(bar).toMatch(/<img class="brand-initiative" data-locale-logo[^>]*hidden/);
+    const wix = bar.match(/<img class="brand-wix" src="([^"]+)"[^>]*alt="Wix"/)?.[1] ?? '';
+    expect(existsSync(`public${wix}`), wix).toBe(true);
+  });
+
+  it('starts on the edit step, and has the buttons of both steps in the panel (no fixed footer)', () => {
+    expect(html).toMatch(/<main class="layout" id="layout" data-step="edit">/);
+    const panel = html.match(/<section class="panel">[\s\S]*?<\/section>/)?.[0] ?? '';
+    for (const id of ['generate', 'download', 'print', 'back', 'status', 'names', 'file', 'count']) expect(panel, id).toContain(`id="${id}"`);
+    expect(html).not.toContain('<footer');
   });
 
   it('keeps the page counter left to right, so "2 / 4" is not shown as "4 / 2" on rtl pages', () => {
