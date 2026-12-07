@@ -10,7 +10,7 @@
 
 Branch: `feat/i18n`. Tasks 2–8 must leave `/uk/` fully working with green tests, so they can merge as one PR before any new language exists.
 
-**Status (2026-12-07):** Tasks 1–19 are implemented; every language is `ready`. What is still open is marked `[ ]` below: checks on the deploy preview and on production by the user, and the follow-ups listed in the spec's "Open items".
+**Status (2026-12-07):** Tasks 1–20 are implemented; every language is `ready`. What is still open is marked `[ ]` below: checks on the deploy preview and on production by the user, and the follow-ups listed in the spec's "Open items".
 
 ---
 
@@ -287,6 +287,14 @@ Requested 2026-12-07: a dropdown above the list, opposite the heading (the desig
   the lead 54 px below the top; on `/he/` it sits on the left; options `UK EN HE LT` with the page's own selected (`UK` on
   `/uk/organizers/`); switching from `/uk/organizers/` with a name typed in opens `/lt/` with an empty list, and Back returns.
 - [ ] On the deploy preview (user): `docs/manual-testing.md`, section 1.
+
+### Task 20: Thin lines in the preview
+
+Found by the user 2026-12-07: on `/he/` the line under the name looked transparent in the preview (the PDF was right). Spec: "UI design 2026", "Preview drawn larger, then shrunk".
+
+- [x] Cause measured: the template and the generated PDF match the original (macOS render); in the preview at 1× the line under the name had darkness 95 against 241 for the signature line, both 2 px and the same blue in the template.
+- [x] `src/supersample.ts` (sizes, tested) and `src/preview.ts`: drawn off screen at up to four times the width, halved with smoothing. Measured again in Chrome: 200 and 199 at 1×, 441 and 400 at 2×; a Hebrew name drawn right; `/uk/` and `/lt/` sharp. Commit: `fix: keep thin template lines visible in the preview`
+- [ ] On the deploy preview (user): `docs/manual-testing.md`, section 2 item 2.
 
 ### Notes
 

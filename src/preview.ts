@@ -1,6 +1,7 @@
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { downscaleSteps, supersampleWidth } from './supersample';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -46,17 +47,34 @@ export class Preview {
     if (seq !== this.seq) return; // a newer render started while we awaited
     this.task?.cancel(); // cancel right before reusing the canvas
     const cssWidth = this.canvas.clientWidth || 800;
-    const scale = (cssWidth * window.devicePixelRatio) / page.getViewport({ scale: 1 }).width;
-    const viewport = page.getViewport({ scale });
-    this.canvas.width = Math.round(viewport.width);
-    this.canvas.height = Math.round(viewport.height);
-    // The frame takes the page's own proportions: a print file with bleed is not A4 (the CSS ratio is only a placeholder).
-    this.canvas.style.aspectRatio = `${viewport.width} / ${viewport.height}`;
-    this.task = page.render({ canvas: this.canvas, canvasContext: this.canvas.getContext('2d')!, viewport });
+    const pageWidth = page.getViewport({ scale: 1 }).width;
+    const target = Math.round(cssWidth * window.devicePixelRatio);
+    const shown = page.getViewport({ scale: target / pageWidth });
+    // Drawn larger off screen, then shrunk onto the canvas (see supersample.ts).
+    const viewport = page.getViewport({ scale: supersampleWidth(target) / pageWidth });
+    const drawing = document.createElement('canvas');
+    drawing.width = Math.round(viewport.width);
+    drawing.height = Math.round(viewport.height);
+    this.task = page.render({ canvas: drawing, canvasContext: drawing.getContext('2d')!, viewport });
     try {
       await this.task.promise;
     } catch (e) {
       if ((e as Error).name !== 'RenderingCancelledException') throw e;
+      return;
     }
+    if (seq !== this.seq) return;
+    let source: HTMLCanvasElement = drawing;
+    for (const width of downscaleSteps(drawing.width, target)) {
+      const step = width === target ? this.canvas : document.createElement('canvas');
+      step.width = width;
+      step.height = width === target ? Math.round(shown.height) : Math.round((drawing.height * width) / drawing.width);
+      const ctx = step.getContext('2d')!;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(source, 0, 0, step.width, step.height);
+      source = step;
+    }
+    // The frame takes the page's own proportions: a print file with bleed is not A4 (the CSS ratio is only a placeholder).
+    this.canvas.style.aspectRatio = `${shown.width} / ${shown.height}`;
   }
 }
