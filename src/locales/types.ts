@@ -102,6 +102,17 @@ export interface Audience {
   messages: Partial<Messages>;
 }
 
+/** The initiative's logo at the start of the brand bar (Wix's sits at its end on every page). */
+export interface BrandLogo {
+  /** Absolute URL under `public/`. */
+  src: string;
+  /** The initiative's name, read out instead of the picture. */
+  alt: string;
+  /** Size on the page in CSS pixels (the file may be larger, for sharp screens). */
+  width: number;
+  height: number;
+}
+
 export interface Locale {
   code: string;
   dir: Direction;
@@ -115,6 +126,8 @@ export interface Locale {
   name: NamePolicy;
   fileNameStrategy: FileNameStrategy;
   nameStyle: NameStyle;
+  /** Undefined while the initiative has no logo file yet: the bar then shows Wix only. */
+  logo?: BrandLogo;
   /** Pages for other recipients, by URL slug (lower case). */
   audiences?: Readonly<Record<string, Audience>>;
   /** Set on the locale of an audience page (see `withAudience`): its slug. Such a page is kept out of search engines. */

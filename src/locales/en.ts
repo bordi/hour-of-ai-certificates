@@ -1,4 +1,5 @@
 import type { Locale } from './types';
+import { HOUR_OF_AI_LOGO } from './brand';
 import { NAME_STYLE_2026 } from './name-styles';
 
 export const en: Locale = {
@@ -7,6 +8,7 @@ export const en: Locale = {
   status: 'draft',
   templateUrl: '/locales/en/template.pdf',
   fontUrl: '/fonts/WixMadeforDisplay-Bold.ttf',
+  logo: HOUR_OF_AI_LOGO,
   exampleCsvUrl: '/locales/en/example.csv',
   csv: {
     headerWords: ['name', 'names', 'surname', 'student', 'students', 'class', 'grade'],

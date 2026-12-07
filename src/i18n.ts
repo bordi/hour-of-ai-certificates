@@ -46,6 +46,15 @@ export function applyToDocument(doc: Document = document): void {
   doc.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach((el) => {
     el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel as MessageKey));
   });
+  doc.querySelectorAll<HTMLImageElement>('img[data-locale-logo]').forEach((img) => {
+    img.hidden = !active.logo;
+    if (active.logo) {
+      img.src = active.logo.src;
+      img.alt = active.logo.alt;
+      img.width = active.logo.width;
+      img.height = active.logo.height;
+    }
+  });
   doc.querySelectorAll<HTMLElement>('[data-example-csv]').forEach((el) => {
     el.setAttribute('href', active.exampleCsvUrl);
   });

@@ -4,7 +4,7 @@ import { lt } from './lt';
 import { uk } from './uk';
 import type { Locale } from './types';
 
-export type { Audience, CsvRules, Direction, FileNameStrategy, Locale, LocaleStatus, Messages, NameColor, NamePolicy, NameStyle, Plural } from './types';
+export type { Audience, BrandLogo, CsvRules, Direction, FileNameStrategy, Locale, LocaleStatus, Messages, NameColor, NamePolicy, NameStyle, Plural } from './types';
 
 export const LOCALES = { uk, en, he, lt } satisfies Record<string, Locale>;
 

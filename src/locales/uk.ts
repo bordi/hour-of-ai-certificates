@@ -1,3 +1,4 @@
+import { HOUR_OF_AI_LOGO } from './brand';
 import { NAME_STYLE_2026 } from './name-styles';
 import type { Locale } from './types';
 
@@ -7,6 +8,7 @@ export const uk: Locale = {
   status: 'ready',
   templateUrl: '/locales/uk/template.pdf',
   fontUrl: '/fonts/WixMadeforDisplay-Bold.ttf',
+  logo: HOUR_OF_AI_LOGO,
   exampleCsvUrl: '/locales/uk/example.csv',
   csv: {
     headerWords: ['піб', 'ім’я', 'імя', 'прізвище', 'учень', 'учні', 'клас', 'name', 'surname', 'student'],

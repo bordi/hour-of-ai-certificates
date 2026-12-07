@@ -80,7 +80,7 @@ describe.each(Object.entries(LOCALES))('locale %s', (key, locale) => {
   });
 
   it('points at assets that exist under public/', () => {
-    for (const url of [locale.templateUrl, locale.fontUrl, locale.exampleCsvUrl]) {
+    for (const url of [locale.templateUrl, locale.fontUrl, locale.exampleCsvUrl, ...(locale.logo ? [locale.logo.src] : [])]) {
       expect(url).toMatch(/^\//);
       expect(existsSync(`public${url}`), url).toBe(true);
     }
@@ -139,6 +139,28 @@ describe.each(Object.entries(LOCALES))('locale %s', (key, locale) => {
       const [first, ...rest] = forms(value).map(placeholders);
       expect(first, name).toContain('count');
       for (const p of rest) expect(p, name).toEqual(first);
+    }
+  });
+});
+
+describe('brand logos', () => {
+  it('Hour of AI on uk, en and lt; CodeAI on he (the Israeli initiative)', () => {
+    expect(Object.values(LOCALES).map((l) => [l.code, l.logo?.alt])).toEqual([
+      ['uk', 'Hour of AI'],
+      ['en', 'Hour of AI'],
+      ['he', 'CodeAI'],
+      ['lt', 'Hour of AI'],
+    ]);
+  });
+
+  it('keeps each logo\'s proportions on the page', () => {
+    // SVG: its width and height; PNG: its pixel size from the IHDR chunk.
+    for (const { logo } of Object.values(LOCALES)) {
+      const file = readFileSync(`public${logo!.src}`);
+      const [w, h] = logo!.src.endsWith('.png')
+        ? [file.readUInt32BE(16), file.readUInt32BE(20)]
+        : [...file.toString().matchAll(/(?:width|height)="([\d.]+)"/g)].slice(0, 2).map((m) => Number(m[1]));
+      expect(w / h, logo!.src).toBeCloseTo(logo!.width / logo!.height, 1);
     }
   });
 });

@@ -1,3 +1,4 @@
+import { CODEAI_LOGO } from './brand';
 import type { Locale } from './types';
 
 // The Israeli initiative is Hour of Vibe Code, "שעת הוויב קוד" (hourofvibecode.co.il, Code.org and Wix); its site
@@ -10,6 +11,7 @@ export const he: Locale = {
   templateUrl: '/locales/he/template.pdf',
   // Wix Madefor Hebrew SemiBold (TrueType): Hebrew, Latin, Cyrillic.
   fontUrl: '/fonts/WMHTV8-SemiBold.ttf',
+  logo: CODEAI_LOGO,
   exampleCsvUrl: '/locales/he/example.csv',
   csv: {
     headerWords: ['שם', 'שמות', 'פרטי', 'משפחה', 'תלמיד', 'תלמידים', 'כיתה', 'name', 'surname', 'student'],

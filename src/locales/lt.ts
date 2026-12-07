@@ -1,4 +1,5 @@
 import type { Locale } from './types';
+import { HOUR_OF_AI_LOGO } from './brand';
 import { NAME_STYLE_2026 } from './name-styles';
 
 // Hour of AI in Lithuania, "DI valanda" (DI = dirbtinis intelektas), adapted from the Ukrainian page.
@@ -11,6 +12,7 @@ export const lt: Locale = {
   templateUrl: '/locales/lt/template.pdf',
   // Wix Madefor Display Bold has every Lithuanian letter (ą č ę ė į š ų ū ž) and „“.
   fontUrl: '/fonts/WixMadeforDisplay-Bold.ttf',
+  logo: HOUR_OF_AI_LOGO,
   exampleCsvUrl: '/locales/lt/example.csv',
   csv: {
     headerWords: ['vardas', 'vardai', 'pavardė', 'pavardės', 'mokinys', 'mokinė', 'mokiniai', 'klasė', 'name', 'surname', 'student'],
