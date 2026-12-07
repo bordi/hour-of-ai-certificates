@@ -292,6 +292,4 @@ Arabic (`ar`), a language switcher or dropdown, `/ua/` alias, per-language SEO/`
 
 ## Open items
 
-- The Lithuanian template shows `hourofai.com.ua` at the top (the English one has no address); kept for now (stakeholder,
-  2026-12-03): a new export replaces it if that changes.
 - The Lithuanian name of the initiative, „DI valanda“, is a draft; the Lithuanian representative confirms it with the texts.
