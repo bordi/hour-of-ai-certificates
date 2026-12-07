@@ -172,7 +172,7 @@ describe('registered locales', () => {
   });
 
   it('every language is ready, so production serves them all (decided 2026-12-07)', () => {
-    expect(filterLocales(Object.values(LOCALES), false).map((l) => l.code)).toEqual(['uk', 'en', 'he']);
+    expect(filterLocales(Object.values(LOCALES), false).map((l) => l.code)).toEqual(['uk', 'en', 'he', 'lt']);
     expect(filterLocales(Object.values(LOCALES), true).map((l) => l.code)).toEqual(['uk', 'en', 'he', 'lt']);
   });
 });

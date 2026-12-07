@@ -8,7 +8,7 @@ import { NAME_STYLE_2026 } from './name-styles';
 export const lt: Locale = {
   code: 'lt',
   dir: 'ltr',
-  status: 'draft',
+  status: 'ready',
   templateUrl: '/locales/lt/template.pdf',
   // Wix Madefor Display Bold has every Lithuanian letter (ą č ę ė į š ų ū ž) and „“.
   fontUrl: '/fonts/WixMadeforDisplay-Bold.ttf',
