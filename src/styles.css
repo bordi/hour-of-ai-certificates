@@ -30,12 +30,21 @@ body { margin: 0 auto; max-width: 1280px; padding: 0 40px 40px; }
 .brand-bar img { display: block; }
 .brand-wix { margin-inline-start: auto; }
 
-/* Heading 36/1.1, −0.5; Body 16/1.4 muted. */
-.page-header { margin: 23px 0 33px; }
-h1 { margin: 0 0 14px; font-size: 36px; font-weight: 400; line-height: 1.1; letter-spacing: -0.5px; }
+/* Heading 36/1.1, −0.5; Body 16/1.4 muted. The language dropdown sits at the end of the heading's row; the lead runs
+   under both, 54 px below the top as in the design. */
+.page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 24px; margin: 23px 0 33px; }
+h1 { margin: 0; font-size: 36px; font-weight: 400; line-height: 1.1; letter-spacing: -0.5px; }
+.lead { grid-column: 1 / -1; margin: 2px 0 0; color: var(--muted); }
 /* Tracking is drawn for Latin and Cyrillic; Hebrew letters would touch. */
 :root[lang='he'] h1 { letter-spacing: 0; }
-.lead { margin: 0; color: var(--muted); }
+
+/* Language dropdown: a 52 px outlined pill, Label 14, the chevron 10 px from its end (the design's Frame 5). The native
+   select keeps the keyboard and screen readers; the chevron is drawn over it. */
+.language-switch { position: relative; }
+.language-switch select { appearance: none; height: 52px; padding-block: 0; padding-inline: 17px 61px; font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 100px; cursor: pointer; }
+.language-switch select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* The icon points left; turned to point down. */
+.language-switch .chevron { position: absolute; top: 14px; inset-inline-end: 10px; transform: rotate(-90deg) scaleY(-1); pointer-events: none; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 752fr) minmax(320px, 424fr); gap: 24px; align-items: start; }
 

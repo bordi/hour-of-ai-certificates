@@ -16,6 +16,8 @@ export interface Messages {
   title: string;
   heading: string;
   lead: string;
+  /** Read out for the language dropdown, which shows only codes. */
+  languageLabel: string;
   previewLabel: string;
   /** Under the preview, opposite its label: the paper of the certificates. */
   printFormat: string;

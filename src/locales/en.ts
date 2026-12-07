@@ -23,6 +23,7 @@ export const en: Locale = {
     title: 'Hour of AI certificates',
     heading: 'Hour of AI certificates',
     lead: 'Paste your class list, one name per line, to get a personal certificate for every student.',
+    languageLabel: 'Language',
     previewLabel: 'Preview',
     printFormat: 'A4 · Landscape',
     prevLabel: 'Previous',

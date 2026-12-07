@@ -40,6 +40,7 @@ export const he: Locale = {
     title: 'תעודות שעת הוויב קוד',
     heading: 'תעודות שעת הוויב קוד',
     lead: 'הדביקו את רשימת התלמידים והתלמידות, שם אחד בכל שורה, וקבלו תעודה אישית לכל אחד ואחת.',
+    languageLabel: 'שפה',
     previewLabel: 'תצוגה מקדימה',
     printFormat: 'A4 · לרוחב',
     prevLabel: 'הקודם',

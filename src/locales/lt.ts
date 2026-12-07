@@ -27,6 +27,7 @@ export const lt: Locale = {
     title: 'Sertifikatai „DI valanda“',
     heading: 'Sertifikatai „DI valanda“',
     lead: 'Įklijuokite mokinių sąrašą – po vieną vardą eilutėje – ir gaukite vardinius sertifikatus visai klasei.',
+    languageLabel: 'Kalba',
     previewLabel: 'Peržiūra',
     printFormat: 'A4 · Gulsčias',
     prevLabel: 'Ankstesnis',

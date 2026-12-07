@@ -8,6 +8,8 @@ import { Preview } from './preview';
 import { activeLocale, applyToDocument, isolate, t } from './i18n';
 import { createFontCoverage, splitByCoverage, type HasGlyph } from './glyphs';
 import { askToSkip } from './skip-dialog';
+import { languageOptions, languagePath } from './language-switch';
+import { supportedLocales } from './locales';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const textarea = $<HTMLTextAreaElement>('names');
@@ -21,6 +23,15 @@ const layout = $('layout');
 const pager = $('pager');
 const pageLabel = $('page-label');
 const preview = new Preview($<HTMLCanvasElement>('preview-canvas'));
+const languageSelect = $<HTMLSelectElement>('language');
+
+const languages = languageOptions(supportedLocales(), activeLocale().code);
+languageSelect.replaceChildren(
+  ...languages.map(({ code, label, selected }) => Object.assign(new Option(label, code, selected, selected), { lang: code })),
+);
+// One language served: nothing to choose.
+languageSelect.parentElement!.hidden = languages.length < 2;
+languageSelect.addEventListener('change', () => location.assign(languagePath(languageSelect.value)));
 
 let assets: Assets | null = null;
 let hasGlyph: HasGlyph | null = null;

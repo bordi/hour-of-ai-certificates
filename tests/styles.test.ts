@@ -34,6 +34,17 @@ describe('styles.css', () => {
     expect(css).toMatch(/\.layout\[data-step='done'\] #generate \{ display: none; \}/);
   });
 
+  it('draws the language dropdown as the design\'s pill, its chevron turned down and letting clicks through', () => {
+    const select = css.match(/\.language-switch select\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(select).toMatch(/appearance:\s*none/);
+    expect(select).toMatch(/height:\s*52px/);
+    expect(select).toMatch(/border-radius:\s*100px/);
+    const chevron = css.match(/\.language-switch \.chevron\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(chevron).toMatch(/inset-inline-end:\s*10px/);
+    expect(chevron).toMatch(/rotate\(-90deg\)/);
+    expect(chevron).toMatch(/pointer-events:\s*none/);
+  });
+
   it('mirrors the arrows on right-to-left pages', () => {
     expect(css).toMatch(/:root\[dir='rtl'\] \.arrow \{ transform: scaleX\(-1\); \}/);
   });

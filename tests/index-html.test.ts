@@ -37,6 +37,13 @@ describe('index.html', () => {
     expect(html).not.toContain('<footer');
   });
 
+  it('has the language dropdown in the header, named for screen readers, its chevron a picture with an empty alt', () => {
+    const header = html.match(/<header class="page-header">([\s\S]*?)<\/header>/)?.[1] ?? '';
+    expect(header).toMatch(/<select id="language" data-i18n-aria-label="languageLabel"><\/select>/);
+    expect(header).toMatch(/<img class="chevron" src="\/icons\/chevron-left.svg" width="24" height="24" alt="" \/>/);
+    expect(existsSync('public/icons/chevron-left.svg')).toBe(true);
+  });
+
   it('keeps the page counter left to right, so "2 / 4" is not shown as "4 / 2" on rtl pages', () => {
     expect(html).toMatch(/id="page-label"[^>]*dir="ltr"/);
   });
